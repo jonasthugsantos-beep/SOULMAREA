@@ -1,0 +1,19 @@
+import {
+  DEFAULT_CAMPAIGNS,
+  DEFAULT_CATEGORIES,
+  DEFAULT_COLLECTIONS,
+  DEFAULT_HERO_BANNER,
+  DEFAULT_INITIAL_PRODUCTS,
+  DEFAULT_STORE_SETTINGS,
+} from '../lib/editorialDefaults';
+
+export function DEFAULT_BANNERS_DATA() {
+  return {
+    storeSettings: DEFAULT_STORE_SETTINGS,
+    heroBanner: DEFAULT_HERO_BANNER,
+    categories: DEFAULT_CATEGORIES,
+    collections: DEFAULT_COLLECTIONS,
+    campaigns: DEFAULT_CAMPAIGNS,
+    products: DEFAULT_INITIAL_PRODUCTS,
+  };
+}

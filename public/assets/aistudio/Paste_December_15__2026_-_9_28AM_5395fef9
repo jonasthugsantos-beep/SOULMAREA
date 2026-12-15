@@ -1,0 +1,1110 @@
+preciso que crie um novo projeto no fireabse sem atraepalhar em nenhum ja criado e preciso que configure auto configure todo site e banco de dados para funcionar perfeitamente sem necessidade de por nada manualmente .
+[9:13, 12/15/2026] Jonas WEBDESIGNER: PROJETO MASTER — SOUL MAREA
+
+DESENVOLVIMENTO DE E-COMMERCE PREMIUM DE MODA PRAIA
+
+GOOGLE AI STUDIO + FIREBASE + VERCEL
+
+Desenvolva uma loja virtual completa, sofisticada, extremamente profissional e funcional para a marca SOUL MAREA.
+
+Instagram oficial:
+https://www.instagram.com/soul_marea/
+
+Referências visuais obrigatórias:
+
+•  https://www.patbo.com.br/
+•  https://www.animale.com.br/
+
+ATENÇÃO: ESTE PROJETO EXIGE UM NÍVEL DE DESIGN DE GRIFE.
+
+Não quero uma loja virtual convencional, não quero um template genérico, não quero aparência de site criado automaticamente por inteligência artificial.
+
+Quero um e-commerce de moda praia com qualidade visual comparável aos grandes sites brasileiros de moda de luxo.
+
+O resultado precisa ter:
+
+•  Direção de arte profissional.
+•  Fotografia editorial de moda.
+•  Design sofisticado.
+•  Animações cinematográficas.
+•  Transições elegantes.
+•  Efeitos visuais refinados.
+•  Vitrines de produtos de alto padrão.
+•  Experiência de compra premium.
+•  Navegação impecável.
+•  Painel administrativo completo.
+•  Banco de dados real.
+•  Todas as funcionalidades implementadas.
+
+Não desenvolver somente uma demonstração visual. Construir uma aplicação comercial funcional, pronta para receber produtos, clientes e pedidos.
+
+---
+
+1. ANÁLISE OBRIGATÓRIA DAS REFERÊNCIAS
+
+Antes de desenvolver, estudar cuidadosamente os três endereços fornecidos.
+
+REFERÊNCIA 1 — SOUL MAREA
+
+Instagram:
+https://www.instagram.com/soul_marea/
+
+Este é o perfil que determina a identidade da loja.
+
+Utilizar o material visual apresentado no Instagram para compreender a personalidade da marca.
+
+Com base no perfil e na captura de tela fornecida, identificar:
+
+•  Moda praia.
+•  Biquínis femininos.
+•  Conjuntos de praia.
+•  Peças com diferentes modelagens.
+•  Estampas coloridas.
+•  Cores vibrantes.
+•  Tons de rosa.
+•  Azul-aqua.
+•  Laranja.
+•  Peças estampadas e coloridas.
+•  Fotografias de modelos usando os produtos.
+•  Conteúdos de lifestyle.
+•  Atmosfera de verão, praia, liberdade e feminilidade.
+
+A comunicação da loja deverá transmitir personalidade, autenticidade, confiança e desejo de compra.
+
+Não transformar a Soul Marea em uma marca genérica de luxo minimalista. A identidade precisa preservar sua personalidade tropical, colorida e descontraída, com acabamento sofisticado.
+
+Não inventar informações sobre história, fabricação, tecidos, composição ou origem dos produtos.
+
+Se alguma informação não estiver disponível no Instagram, permitir que seja cadastrada posteriormente pelo administrador.
+
+REFERÊNCIA 2 — PATBO
+
+Site:
+https://www.patbo.com.br/
+
+Estudar principalmente:
+
+•  Direção de arte.
+•  Fotografia de campanha.
+•  Apresentação dos produtos.
+•  Composição das vitrines.
+•  Proporções das imagens.
+•  Tipografia.
+•  Espaçamento.
+•  Organização visual.
+•  Apresentação das coleções.
+•  Animações.
+•  Experiência de navegação.
+
+Quero o mesmo nível de impacto visual e sofisticação editorial.
+
+REFERÊNCIA 3 — ANIMALE
+
+Site:
+https://www.animale.com.br/
+
+Estudar:
+
+•  Organização do menu.
+•  Navegação por categorias.
+•  Estrutura das coleções.
+•  Vitrine de produtos.
+•  Organização da página de produto.
+•  Filtros.
+•  Carrinho.
+•  Experiência mobile.
+•  Elementos de conversão.
+•  Atendimento.
+•  Rodapé.
+•  Experiência de compra.
+
+Utilizar essas referências como inspiração de qualidade, arquitetura visual e experiência.
+
+Não copiar código, logotipos, imagens proprietárias ou identidade visual das marcas de referência.
+
+O resultado deverá ser uma criação original da SOUL MAREA.
+
+---
+
+2. DIREÇÃO DE ARTE — DESIGN DE GRIFE
+
+Esta é uma das partes mais importantes do projeto.
+
+Quero um design com aparência de e-commerce desenvolvido por uma equipe especializada em marcas internacionais de moda.
+
+Estilo visual
+
+Criar uma estética que combine:
+
+•  Moda praia premium.
+•  Editorial de revista de moda.
+•  Lifestyle tropical.
+•  Elegância contemporânea.
+•  Fotografia comercial profissional.
+•  Minimalismo sofisticado.
+•  Cores vibrantes utilizadas com equilíbrio.
+
+Paleta visual
+
+Utilizar como ponto de partida as cores identificadas no Instagram:
+
+•  Rosa vibrante.
+•  Rosa suave.
+•  Azul-aqua.
+•  Turquesa.
+•  Branco.
+•  Off-white.
+•  Tons de areia.
+•  Laranja.
+•  Grafite para textos.
+
+A paleta definitiva deverá respeitar a identidade visual original da marca.
+
+Não utilizar dourado excessivo, aparência de joalheria ou estética de loja de vestidos de festa.
+
+Tipografia
+
+Utilizar combinação de fontes profissionais:
+
+•  Tipografia editorial elegante para títulos.
+•  Tipografia moderna e extremamente legível para navegação.
+•  Tipografia limpa para preços, informações e descrições.
+
+Criar hierarquia visual bem definida.
+
+Composição
+
+Utilizar:
+
+•  Grandes fotografias.
+•  Layouts assimétricos.
+•  Espaços em branco.
+•  Blocos editoriais.
+•  Imagens verticais de moda.
+•  Banners panorâmicos.
+•  Fotografias em tela ampla.
+•  Sobreposição elegante de textos.
+•  Composição visual com bastante respiro.
+
+Evitar excesso de cartões, bordas, sombras pesadas e elementos desnecessários.
+
+---
+
+3. PÁGINA INICIAL — HOME EDITORIAL
+
+A página inicial precisa impressionar imediatamente.
+
+Não utilizar uma home convencional com um banner pequeno e uma grade de produtos logo abaixo.
+
+Criar uma experiência visual semelhante à entrada de um grande e-commerce de moda.
+
+3.1 Cabeçalho
+
+Criar cabeçalho sofisticado contendo:
+
+•  Logotipo SOUL MAREA centralizado ou em posição editorial.
+•  Menu de navegação.
+•  Ícone de pesquisa.
+•  Ícone de conta.
+•  Ícone de favoritos.
+•  Ícone de sacola.
+•  Indicador da quantidade de produtos no carrinho.
+
+Menu:
+
+•  HOME
+•  NOVIDADES
+•  BIQUÍNIS
+•  COLEÇÕES
+•  MAIS VENDIDOS
+•  ACESSÓRIOS
+•  SALE
+
+Os nomes e categorias deverão ser editáveis pelo administrador.
+
+Criar cabeçalho transparente sobre a imagem principal, com transformação elegante para fundo sólido durante a rolagem.
+
+Menu desktop com interação refinada e possibilidade de mega menu com fotografias das coleções.
+
+No celular, criar menu lateral sofisticado, com navegação simples e excelente usabilidade.
+
+3.2 Hero principal
+
+Criar uma seção de abertura cinematográfica.
+
+Utilizar uma fotografia editorial de moda praia em formato amplo, com modelo usando produto real da Soul Marea.
+
+A fotografia deverá ocupar praticamente toda a primeira tela.
+
+Adicionar texto editorial discreto, com tipografia refinada.
+
+Exemplo de direção de comunicação:
+
+SOUL MAREA
+O verão tem a sua essência.
+
+Botão:
+DESCOBRIR COLEÇÃO
+
+Criar animação de entrada suave para textos, imagens e elementos do hero.
+
+Permitir ao administrador cadastrar:
+
+•  Imagem desktop.
+•  Imagem mobile.
+•  Vídeo de campanha.
+•  Título.
+•  Subtítulo.
+•  Texto do botão.
+•  Link de destino.
+
+Não deixar imagens de demonstração fixas no código.
+
+3.3 Seção de coleções
+
+Criar seção editorial com grandes imagens e apresentação de coleções.
+
+Cada coleção deverá ter:
+
+•  Fotografia de campanha.
+•  Nome.
+•  Descrição.
+•  Botão para explorar.
+•  Link para os produtos.
+
+Apresentar as coleções em layouts alternados e elegantes.
+
+3.4 Novidades
+
+Criar vitrine de lançamentos.
+
+Utilizar fotografias grandes e apresentação limpa.
+
+Cada produto deverá mostrar:
+
+•  Fotografia.
+•  Nome.
+•  Preço.
+•  Preço promocional, quando houver.
+•  Cores disponíveis.
+•  Etiqueta de novidade.
+•  Botão de visualização rápida.
+
+Criar efeitos de hover para desktop, como troca de fotografia e aparição de ações discretas.
+
+3.5 Campanhas editoriais
+
+Criar seções de fotografia em tela ampla, com textos sobrepostos.
+
+Permitir criar campanhas independentes pelo painel administrativo.
+
+Exemplos de direção visual:
+
+•  Summer Collection.
+•  Beach Days.
+•  Colorful Summer.
+•  Essential Beachwear.
+
+Os nomes são sugestões editoriais, não informações comerciais confirmadas.
+
+3.6 Mais vendidos
+
+Criar seção de produtos mais vendidos.
+
+A classificação deverá ser calculada a partir dos pedidos registrados no banco de dados.
+
+Não apresentar produtos aleatórios como se fossem campeões de vendas.
+
+3.7 Instagram
+
+Criar uma seção de integração com o perfil:
+
+https://www.instagram.com/soul_marea/
+
+Título:
+
+FOLLOW SOUL MAREA
+
+Apresentar fotografias e vídeos publicados no perfil, quando a integração oficial permitir.
+
+Utilizar API oficial da Meta, com autorização e credenciais adequadas, ou mecanismo de incorporação autorizado.
+
+Não inventar publicações.
+
+Caso a integração não esteja configurada, disponibilizar uma galeria administrável com fotografias enviadas pelo próprio painel.
+
+Botão:
+SEGUIR NO INSTAGRAM
+
+3.8 Rodapé
+
+Criar rodapé sofisticado com:
+
+•  Logotipo.
+•  Institucional.
+•  Atendimento.
+•  Política de privacidade.
+•  Trocas e devoluções.
+•  Informações de entrega.
+•  Formas de pagamento.
+•  Instagram.
+•  WhatsApp.
+•  Newsletter.
+•  Direitos reservados.
+
+Todos os textos e links deverão ser editáveis.
+
+---
+
+4. CATÁLOGO E DEPARTAMENTOS
+
+Criar catálogo profissional com navegação semelhante aos grandes e-commerces de moda.
+
+Categorias iniciais sugeridas:
+
+•  Biquínis.
+•  Tops.
+•  Calcinhas.
+•  Conjuntos.
+•  Maiôs.
+•  Saídas de praia.
+•  Acessórios.
+•  Novidades.
+•  Sale.
+
+Essas categorias deverão ser personalizáveis.
+
+Filtros
+
+Implementar filtros funcionais:
+
+•  Categoria.
+•  Tamanho.
+•  Cor.
+•  Faixa de preço.
+•  Disponibilidade.
+•  Coleção.
+•  Novidades.
+•  Mais vendidos.
+
+Implementar ordenação:
+
+•  Mais recentes.
+•  Menor preço.
+•  Maior preço.
+•  Mais vendidos.
+
+Criar uma experiência de filtragem limpa, rápida e agradável.
+
+---
+
+5. PÁGINA INDIVIDUAL DO PRODUTO
+
+Esta página deverá ter qualidade visual de uma grande marca de moda.
+
+Fotografias
+
+•  Imagem principal grande.
+•  Galeria de fotografias.
+•  Miniaturas.
+•  Zoom.
+•  Navegação entre imagens.
+•  Troca de imagens ao selecionar cores, quando aplicável.
+
+Utilizar imagens reais cadastradas pela loja.
+
+Informações
+
+•  Nome do produto.
+•  Código.
+•  Descrição.
+•  Preço.
+•  Preço promocional.
+•  Parcelamento, quando configurado.
+•  Tamanhos.
+•  Cores.
+•  Disponibilidade.
+•  Quantidade.
+•  Guia de medidas.
+
+Funcionalidades
+
+•  Selecionar tamanho.
+•  Selecionar cor.
+•  Adicionar ao carrinho.
+•  Adicionar aos favoritos.
+•  Consultar frete pelo CEP.
+•  Compartilhar produto.
+•  Consultar informações de entrega.
+
+Criar botão de compra visualmente destacado.
+
+Adicionar seção de produtos relacionados.
+
+Adicionar recomendação de peças complementares, quando houver produtos cadastrados.
+
+Não permitir compra de produtos sem estoque.
+
+---
+
+6. EXPERIÊNCIA VISUAL E ANIMAÇÕES AVANÇADAS
+
+Quero que o desenvolvimento utilize recursos profissionais de motion design.
+
+Não quero animações exageradas ou efeitos que prejudiquem a velocidade.
+
+Implementar:
+
+Animações de entrada
+
+•  Fade in.
+•  Slide suave.
+•  Revelação de fotografias.
+•  Entrada progressiva de textos.
+•  Animações sincronizadas durante a rolagem.
+
+Efeitos de imagem
+
+•  Zoom suave.
+•  Parallax discreto.
+•  Revelação com máscara.
+•  Transições entre fotografias.
+•  Troca de imagem ao passar o mouse.
+
+Interações
+
+•  Botões com microinterações.
+•  Transições suaves.
+•  Menu animado.
+•  Carrinho lateral.
+•  Favoritos.
+•  Pesquisa expandida.
+•  Modal de visualização rápida.
+
+Tecnologias de animação
+
+Utilizar:
+
+•  GSAP.
+•  GSAP ScrollTrigger.
+•  Framer Motion ou Motion.
+•  CSS moderno.
+•  Transições nativas otimizadas.
+
+Utilizar animações de maneira inteligente.
+
+Não carregar bibliotecas desnecessárias.
+
+Respeitar a preferência por movimento reduzido do usuário.
+
+---
+
+7. CARRINHO DE COMPRAS
+
+Criar carrinho funcional.
+
+Preferencialmente, utilizar um drawer lateral elegante, sem retirar o cliente da página atual.
+
+Permitir:
+
+•  Adicionar produtos.
+•  Remover produtos.
+•  Alterar quantidades.
+•  Selecionar variações.
+•  Atualizar subtotal.
+•  Calcular frete.
+•  Aplicar cupom.
+•  Visualizar total.
+•  Continuar comprando.
+•  Finalizar compra.
+
+Persistir os dados do carrinho para que o cliente não perca os produtos ao atualizar a página.
+
+Validar estoque novamente antes da criação do pedido.
+
+---
+
+8. CHECKOUT
+
+Criar checkout profissional, simples e responsivo.
+
+Dados solicitados:
+
+•  Nome completo.
+•  E-mail.
+•  WhatsApp.
+•  CPF, somente se necessário para a operação.
+•  CEP.
+•  Estado.
+•  Cidade.
+•  Bairro.
+•  Rua.
+•  Número.
+•  Complemento.
+
+Permitir compra como visitante.
+
+Criar resumo final:
+
+•  Produtos.
+•  Tamanhos.
+•  Cores.
+•  Quantidades.
+•  Subtotal.
+•  Desconto.
+•  Frete.
+•  Total.
+
+Criar número único para cada pedido.
+
+Registrar pedidos no Firebase Firestore.
+
+Apresentar tela de confirmação com os dados da compra.
+
+---
+
+9. PAGAMENTOS
+
+Preparar arquitetura para integração com meios de pagamento reais.
+
+Permitir integração com:
+
+•  Mercado Pago.
+•  InfinitePay.
+•  Pix.
+•  Cartão de crédito.
+
+O administrador deverá configurar os meios de pagamento disponíveis.
+
+IMPORTANTE:
+
+Não simular aprovação de pagamentos.
+
+Implementar integração real com provedor, incluindo confirmação por webhook e validação no servidor.
+
+Nunca armazenar dados completos de cartões no Firebase.
+
+Se a integração ainda não estiver configurada, informar claramente ao administrador.
+
+---
+
+10. FRETE
+
+Preparar integração com:
+
+•  Correios PAC.
+•  Correios SEDEX.
+•  Melhor Envio.
+•  Jadlog.
+
+Permitir cotação por CEP.
+
+Apresentar:
+
+•  Transportadora.
+•  Modalidade.
+•  Valor.
+•  Prazo estimado.
+
+Permitir configurar endereço de origem e credenciais no painel.
+
+Não inventar valores ou prazos de entrega.
+
+---
+
+11. WHATSAPP
+
+Criar configuração de WhatsApp no painel administrativo.
+
+Não inventar o número comercial da Soul Marea.
+
+O administrador deverá informar o número oficial.
+
+Implementar:
+
+•  Botão flutuante de atendimento.
+•  Botão de contato na página do produto.
+•  Botão de atendimento no rodapé.
+•  Envio do resumo do pedido.
+•  Mensagem personalizada.
+
+O resumo deverá incluir:
+
+•  Número do pedido.
+•  Nome do cliente.
+•  Produtos.
+•  Variações.
+•  Quantidades.
+•  Valores.
+•  Frete.
+•  Total.
+
+Utilizar link oficial wa.me com mensagem devidamente codificada.
+
+O pedido deverá ser registrado no banco antes de abrir o WhatsApp.
+
+O WhatsApp não deverá ser apresentado como confirmação de pagamento.
+
+---
+
+12. PAINEL ADMINISTRATIVO
+
+Criar painel completo acessível por:
+
+/admin
+
+Autenticação pelo Firebase Authentication.
+
+Criar área administrativa profissional, moderna e simples de utilizar.
+
+Dashboard
+
+Exibir:
+
+•  Faturamento.
+•  Pedidos recebidos.
+•  Pedidos pendentes.
+•  Pedidos pagos.
+•  Pedidos enviados.
+•  Pedidos entregues.
+•  Produtos cadastrados.
+•  Estoque baixo.
+•  Vendas por período.
+•  Produtos mais vendidos.
+•  Últimos pedidos.
+
+Criar gráficos dinâmicos alimentados pelos dados reais.
+
+Gerenciamento de produtos
+
+Permitir:
+
+•  Cadastrar.
+•  Editar.
+•  Excluir.
+•  Duplicar.
+•  Publicar.
+•  Despublicar.
+•  Cadastrar preços.
+•  Configurar promoções.
+•  Cadastrar variações.
+•  Cadastrar tamanhos.
+•  Cadastrar cores.
+•  Cadastrar descrições.
+•  Cadastrar fotografias.
+•  Gerenciar estoque.
+•  Organizar categorias.
+•  Definir produtos em destaque.
+
+Upload de fotografias
+
+Criar upload múltiplo.
+
+Permitir:
+
+•  Selecionar arquivos.
+•  Visualizar antes de enviar.
+•  Reordenar fotografias.
+•  Definir imagem principal.
+•  Substituir imagens.
+•  Excluir imagens.
+
+Gerenciamento de pedidos
+
+Permitir:
+
+•  Visualizar pedidos.
+•  Pesquisar por número.
+•  Pesquisar por cliente.
+•  Filtrar por status.
+•  Consultar endereço.
+•  Consultar itens.
+•  Atualizar status.
+•  Registrar pagamento.
+•  Registrar envio.
+•  Consultar histórico.
+
+Gerenciamento de coleções
+
+Permitir:
+
+•  Criar coleções.
+•  Editar.
+•  Excluir.
+•  Adicionar capa.
+•  Vincular produtos.
+•  Publicar e despublicar.
+
+Gerenciamento da página inicial
+
+Permitir alterar:
+
+•  Banner principal.
+•  Fotografias.
+•  Vídeos.
+•  Textos.
+•  Botões.
+•  Coleções em destaque.
+•  Produtos em destaque.
+•  Campanhas.
+•  Seções editoriais.
+
+Todas as alterações devem aparecer na loja pública sem novo deploy.
+
+Configurações gerais
+
+Criar campos para:
+
+•  Logotipo.
+•  Nome da marca.
+•  WhatsApp.
+•  Instagram.
+•  E-mail.
+•  Endereço.
+•  Dados de atendimento.
+•  Informações institucionais.
+•  Políticas.
+•  Configuração de frete.
+•  Configuração de pagamentos.
+
+---
+
+13. BANCO DE DADOS FIREBASE
+
+Utilizar Firebase Firestore como banco de dados principal.
+
+Criar coleções organizadas:
+
+•  products
+•  categories
+•  collections
+•  orders
+•  customers
+•  users
+•  coupons
+•  banners
+•  campaigns
+•  settings
+•  inventory
+•  favorites
+•  newsletter
+
+Implementar:
+
+•  Firebase Authentication.
+•  Firestore.
+•  Regras de segurança.
+•  Validação no servidor.
+•  Controle de permissões.
+•  Proteção das rotas administrativas.
+
+Não permitir acesso público de escrita às informações administrativas.
+
+Apenas administradores autorizados poderão alterar produtos, preços, estoque e configurações.
+
+Criar índices necessários para pesquisas e filtros.
+
+Implementar controle de concorrência de estoque para evitar vendas acima da quantidade disponível.
+
+---
+
+14. VERCEL BLOB
+
+Utilizar Vercel Blob para armazenar:
+
+•  Fotografias dos produtos.
+•  Imagens de campanhas.
+•  Banners.
+•  Fotografias editoriais.
+•  Imagens das coleções.
+•  Arquivos da loja.
+
+Criar upload seguro através de rotas de servidor.
+
+Não expor tokens privados no navegador.
+
+Otimizar imagens para desktop e celular.
+
+---
+
+15. IMPORTAÇÃO DOS PRODUTOS E CONTEÚDO DO INSTAGRAM
+
+Utilizar o perfil:
+
+https://www.instagram.com/soul_marea/
+
+O Instagram é a principal fonte de referência visual e comercial do projeto.
+
+Criar uma área administrativa de importação de produtos.
+
+Permitir:
+
+•  Importação por CSV.
+•  Importação por JSON.
+•  Cadastro manual.
+•  Upload de fotografias.
+•  Edição antes da publicação.
+
+Quando houver acesso autorizado aos dados do catálogo, permitir importar os dados disponíveis.
+
+Não presumir que o Instagram permite extração automática de todo o catálogo.
+
+Não inventar:
+
+•  Preços.
+•  Nomes comerciais.
+•  Estoques.
+•  Tamanhos.
+•  Descrições.
+•  Materiais.
+•  Características técnicas.
+
+Quando uma informação não estiver disponível, deixar o campo para preenchimento administrativo.
+
+O administrador deverá conseguir cadastrar e publicar os produtos sem editar código.
+
+---
+
+16. SEO E COMPARTILHAMENTO
+
+Implementar:
+
+•  SEO por produto.
+•  SEO por categoria.
+•  SEO por coleção.
+•  Meta title.
+•  Meta description.
+•  URLs amigáveis.
+•  Open Graph.
+•  Sitemap.
+•  Robots.txt.
+•  Dados estruturados de produtos.
+•  Otimização para Google.
+
+Criar compartilhamento de produtos por WhatsApp e redes sociais.
+
+---
+
+17. RESPONSIVIDADE E MOBILE
+
+O site deverá ser impecável em celulares.
+
+Não adaptar simplesmente a versão desktop.
+
+Criar uma experiência mobile própria.
+
+Implementar:
+
+•  Menu mobile.
+•  Cabeçalho compacto.
+•  Fotografias bem enquadradas.
+•  Vitrines com navegação intuitiva.
+•  Botões acessíveis.
+•  Carrinho adaptado.
+•  Checkout simples.
+•  Filtros em painel lateral ou inferior.
+•  Imagens otimizadas.
+
+Testar em diferentes larguras de tela.
+
+Garantir que nenhum botão, texto ou seção fique cortado.
+
+---
+
+18. TECNOLOGIAS OBRIGATÓRIAS
+
+Utilizar:
+
+•  React.
+•  Next.js.
+•  TypeScript.
+•  Tailwind CSS.
+•  Firebase Authentication.
+•  Firebase Firestore.
+•  Vercel Blob.
+•  GSAP.
+•  GSAP ScrollTrigger.
+•  Motion ou Framer Motion.
+•  Vercel.
+
+Organizar o projeto em componentes reutilizáveis.
+
+Separar:
+
+•  Componentes públicos.
+•  Componentes administrativos.
+•  Serviços.
+•  Integrações.
+•  Banco de dados.
+•  Rotas.
+•  Hooks.
+•  Tipagens.
+•  Validações.
+
+Utilizar rotas de servidor para operações sensíveis.
+
+Não deixar credenciais privadas no frontend.
+
+Criar arquivo .env.example.
+
+---
+
+19. PERFORMANCE E QUALIDADE
+
+O site deve ser extremamente rápido.
+
+Implementar:
+
+•  Lazy loading.
+•  Otimização de imagens.
+•  Carregamento progressivo.
+•  Redução de JavaScript desnecessário.
+•  Cache.
+•  Otimização de fontes.
+•  Prevenção de mudanças bruscas de layout.
+•  Carregamento prioritário da imagem principal.
+•  Animações com desempenho otimizado.
+
+Não utilizar vídeos pesados como fundo sem otimização.
+
+Não sacrificar a velocidade para adicionar efeitos.
+
+---
+
+20. ESTRUTURA DAS PÁGINAS
+
+Desenvolver todas as páginas:
+
+1. Página inicial.
+2. Catálogo completo.
+3. Categorias.
+4. Coleções.
+5. Página individual de produto.
+6. Pesquisa.
+7. Favoritos.
+8. Carrinho.
+9. Checkout.
+10. Confirmação do pedido.
+11. Minha conta.
+12. Histórico de pedidos.
+13. Institucional.
+14. Contato.
+15. Política de privacidade.
+16. Trocas e devoluções.
+17. Informações de entrega.
+18. Painel administrativo.
+19. Dashboard.
+20. Gerenciamento de produtos.
+21. Gerenciamento de pedidos.
+22. Gerenciamento de clientes.
+23. Gerenciamento de coleções.
+24. Configurações.
+
+---
+
+21. REQUISITOS VISUAIS INEGOCIÁVEIS
+
+Quero reforçar que o design é prioridade absoluta.
+
+O site deverá apresentar:
+
+•  Aparência de grife.
+•  Fotografia de moda profissional.
+•  Direção de arte editorial.
+•  Vitrines sofisticadas.
+•  Grandes imagens.
+•  Tipografia elegante.
+•  Animações refinadas.
+•  Efeitos de transição.
+•  Navegação moderna.
+•  Microinterações.
+•  Layout com personalidade.
+•  Excelente experiência de compra.
+
+Não utilizar:
+
+•  Layout genérico de loja virtual.
+•  Cards padronizados em excesso.
+•  Gradientes aleatórios.
+•  Botões enormes sem necessidade.
+•  Ícones coloridos infantis.
+•  Emojis na interface comercial.
+•  Sombras exageradas.
+•  Elementos com aparência de dashboard SaaS na loja pública.
+•  Fotografias aleatórias sem relação com moda praia.
+•  Textos genéricos de inteligência artificial.
+
+O painel administrativo pode ter uma identidade mais funcional, mas deve manter acabamento profissional.
+
+---
+
+22. TESTES OBRIGATÓRIOS
+
+Antes de concluir:
+
+1. Testar todas as páginas.
+2. Testar navegação.
+3. Testar menu desktop.
+4. Testar menu mobile.
+5. Testar pesquisa.
+6. Testar filtros.
+7. Testar produtos.
+8. Testar variações.
+9. Testar estoque.
+10. Testar upload de imagens.
+11. Testar carrinho.
+12. Testar cupons.
+13. Testar checkout.
+14. Testar cadastro de pedidos.
+15. Testar painel administrativo.
+16. Testar autenticação.
+17. Testar regras de segurança.
+18. Testar integrações.
+19. Testar responsividade.
+20. Testar publicação na Vercel.
+
+Corrigir erros de compilação, rotas, dependências e integração.
+
+Não declarar que uma integração está funcionando se ela ainda depender de credenciais ou configuração externa.
+
+---
+
+23. INSTRUÇÃO FINAL PARA O GOOGLE AI STUDIO
+
+Quero que você assuma simultaneamente os papéis de:
+
+•  Diretor de arte de uma marca internacional de moda.
+•  Designer UI/UX especializado em e-commerce de luxo.
+•  Desenvolvedor Full Stack sênior.
+•  Especialista em React e Next.js.
+•  Especialista em Firebase.
+•  Especialista em Vercel.
+•  Especialista em fotografia editorial e direção visual.
+•  Especialista em motion design e animações web.
+•  Especialista em conversão e experiência de compra.
+
+Antes de começar a implementação, estude cuidadosamente os sites da PatBO e Animale e o perfil da Soul Marea.
+
+Defina a arquitetura, a direção visual e os componentes necessários.
+
+Construa o projeto completo, não apenas a primeira página.
+
+PRIORIDADE MÁXIMA: QUALIDADE VISUAL.
+
+Quero que, quando alguém entrar no site da Soul Marea, tenha a sensação de estar comprando em uma marca de moda praia de alto padrão.
+
+O nível de acabamento deverá ser comparável aos e-commerces das referências fornecidas.
+
+A Soul Marea precisa manter sua própria identidade tropical, feminina e colorida, com uma apresentação visual sofisticada.
+
+Não quero que você apenas descreva o que faria. Quero que implemente.
+
+Não pare depois de criar o Hero ou a página inicial.
+
+Desenvolva todas as páginas, componentes, funcionalidades, banco de dados e painel administrativo.
+
+Se alguma configuração externa for necessária, criar a estrutura técnica e indicar exatamente o que precisa ser conectado.
+
+Entregue um projeto organizado, funcional, responsivo, seguro e preparado para publicação na Vercel.
+
+RESULTADO FINAL: SOUL MAREA — UMA LOJA VIRTUAL DE MODA PRAIA COM PADRÃO VISUAL DE GRIFE, EXPERIÊNCIA PREMIUM E ESTRUTURA COMERCIAL COMPLETA.

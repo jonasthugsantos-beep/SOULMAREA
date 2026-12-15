@@ -1,0 +1,6 @@
+{
+  "name": "SOUL MAREA — Moda Praia Editorial",
+  "description": "E-commerce editorial de moda praia feminina da SOUL MAREA. Biquínis, maiôs, saídas de praia e coleções exclusivas com estética tropical sofisticada.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
