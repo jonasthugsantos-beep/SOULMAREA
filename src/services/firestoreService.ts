@@ -342,7 +342,7 @@ export async function createOrderTransaction(params: {
         statusHistory: [
           {
             status: 'pending',
-            note: 'Pedido registrado na loja SOUL MARÉA.',
+            note: 'Pedido registrado na loja MARÉA.',
             timestamp: new Date().toISOString(),
           },
         ],
@@ -393,7 +393,7 @@ export async function createOrderTransaction(params: {
       paymentStatus: 'pending',
       status: 'pending',
       statusHistory: [
-        { status: 'pending', note: 'Pedido registrado na loja SOUL MARÉA.', timestamp: nowIso },
+        { status: 'pending', note: 'Pedido registrado na loja MARÉA.', timestamp: nowIso },
       ],
     };
   } catch (error) {
@@ -738,7 +738,7 @@ export async function deleteCampaignAdmin(campaignId: string): Promise<void> {
 export async function saveStoreSettingsAdmin(settings: StoreSettings): Promise<void> {
   const path = 'settings/store';
   const cleanPayload: Record<string, unknown> = {
-    brandName: (settings.brandName || 'SOUL MARÉA').trim().slice(0, 80),
+    brandName: (settings.brandName || 'MARÉA').trim().slice(0, 80),
     logoUrl: (settings.logoUrl || '').trim().slice(0, 600),
     whatsapp: (settings.whatsapp || '').trim().slice(0, 30),
     instagramUrl: (settings.instagramUrl || '').trim().slice(0, 300),
@@ -932,12 +932,7 @@ export async function seedInitialEditorialDataOnce(): Promise<boolean> {
         originCep: data.storeSettings.originCep || '01001-000',
         correiosPacEnabled: true,
         correiosSedexEnabled: true,
-        melhorEnvioEnabled: false,
-        jadlogEnabled: false,
-        mercadoPagoEnabled: true,
-        infinitePayEnabled: false,
-        pixEnabled: true,
-        creditCardEnabled: true,
+        infinitePayEnabled: true,
         instagramEmbedMode: 'gallery',
         updatedAt: serverTimestamp(),
       });

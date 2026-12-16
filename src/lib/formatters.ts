@@ -45,7 +45,7 @@ export function buildWhatsAppOrderLink(
   if (!clean) return null;
 
   const lines: string[] = [
-    `Olá SOUL MARÉA! Gostaria de acompanhar meu pedido #${order.orderNumber}.`,
+    `Olá MARÉA! Gostaria de acompanhar meu pedido #${order.orderNumber}.`,
     '',
     `Cliente: ${order.customerName}`,
     'Itens:',
@@ -76,7 +76,7 @@ export function buildWhatsAppSupportLink(
   if (!clean) return null;
   const msg =
     customMessage ||
-    'Olá! Gostaria de atendimento da equipe SOUL MARÉA.';
+    'Olá! Gostaria de atendimento da equipe MARÉA.';
   return `https://wa.me/${clean}?text=${encodeURIComponent(msg)}`;
 }
 
@@ -116,9 +116,5 @@ export const PAYMENT_STATUS_LABELS: Record<string, string> = {
 };
 
 export const PAYMENT_METHOD_LABELS: Record<string, string> = {
-  mercado_pago: 'Mercado Pago',
-  infinite_pay: 'InfinitePay',
-  pix: 'Pix',
-  credit_card: 'Cartão de Crédito',
-  whatsapp_assisted: 'Atendimento Assistido (WhatsApp)',
+  infinite_pay: 'InfinitePay (Pix e Cartão)',
 };

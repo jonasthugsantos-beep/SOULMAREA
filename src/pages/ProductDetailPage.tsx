@@ -3,18 +3,20 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ChevronRight,
   Heart,
+  Loader2,
   MessageCircle,
   Minus,
   Plus,
   Ruler,
   Share2,
+  ShieldCheck,
   Truck,
 } from 'lucide-react';
 import { ProductCard } from '../components/storefront/ProductCard';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppSupportLink, formatBRL, formatCep } from '../lib/formatters';
-import { lookupCep, quoteShipping } from '../services/apiService';
+import { createPaymentCheckout, lookupCep, quoteShipping } from '../services/apiService';
 import type { ShippingQuote } from '../types';
 
 export function ProductDetailPage() {
@@ -40,6 +42,7 @@ export function ProductDetailPage() {
   const [cepLocation, setCepLocation] = useState<string | null>(null);
   const [quotes, setQuotes] = useState<ShippingQuote[]>([]);
   const [shippingMsg, setShippingMsg] = useState<string | null>(null);
+  const [buyingNow, setBuyingNow] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -84,7 +87,7 @@ export function ProductDetailPage() {
 
   const whatsappProductHref = buildWhatsAppSupportLink(
     settings,
-    `Olá SOUL MARÉA! Gostaria de mais informações sobre a peça ${product.name} (${product.code}).`
+    `Olá MARÉA! Gostaria de mais informações sobre a peça ${product.name} (${product.code}).`
   );
 
   async function handleShare() {
@@ -92,8 +95,8 @@ export function ProductDetailPage() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${product.name} — SOUL MARÉA`,
-          text: `Confira ${product.name} na SOUL MARÉA`,
+          title: `${product.name} — MARÉA`,
+          text: `Confira ${product.name} na MARÉA`,
           url: shareUrl,
         });
         return;
@@ -142,6 +145,60 @@ export function ProductDetailPage() {
   async function handleCheckCep(e: React.FormEvent) {
     e.preventDefault();
     await runCepQuote(cepInput);
+  }
+
+  async function handlePayNowSingleProduct() {
+    if (!product || outOfStock || buyingNow) return;
+    setBuyingNow(true);
+    try {
+      const shippingCost = quotes.length > 0 ? quotes[0].price : 0;
+      const itemLabel = `${product.name} (${selectedSize || 'U'} / ${activeColor.name})`;
+      const session = await createPaymentCheckout({
+        items: [
+          {
+            name: itemLabel,
+            quantity,
+            unitPrice: effectivePrice,
+          },
+        ],
+        shippingCost,
+        redirectPath: '/obrigado',
+      });
+
+      try {
+        sessionStorage.setItem(
+          `soul_marea_instant_order_${session.orderNsu}`,
+          JSON.stringify({
+            orderNumber: session.orderNsu,
+            items: [
+              {
+                name: product.name,
+                size: selectedSize || 'U',
+                colorName: activeColor.name,
+                quantity,
+                unitPrice: effectivePrice,
+              },
+            ],
+            subtotal: effectivePrice * quantity,
+            shippingCost,
+            shippingMethod: quotes[0] ? `${quotes[0].carrier} - ${quotes[0].service}` : 'A combinar',
+            total: effectivePrice * quantity + shippingCost,
+          })
+        );
+      } catch {
+        // ignore sessionStorage error
+      }
+
+      window.location.href = session.checkoutUrl;
+    } catch (err) {
+      showToast(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Não foi possível gerar o link de pagamento. Tente novamente.',
+        'error'
+      );
+      setBuyingNow(false);
+    }
   }
 
   return (
@@ -378,6 +435,20 @@ export function ProductDetailPage() {
                 />
               </button>
             </div>
+
+            <button
+              type="button"
+              disabled={outOfStock || buyingNow}
+              onClick={handlePayNowSingleProduct}
+              className="btn-luxury w-full h-12 border border-[#1F2328] bg-white text-[#1F2328] text-[11px] tracking-[0.22em] uppercase font-medium hover:bg-[#009BA8] hover:text-white hover:border-[#009BA8] disabled:opacity-45 inline-flex items-center justify-center gap-2"
+            >
+              {buyingNow ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <ShieldCheck className="w-4 h-4 stroke-[1.7]" />
+              )}
+              <span>{buyingNow ? 'Gerando Link de Pagamento...' : 'Pagar Agora via InfinitePay'}</span>
+            </button>
 
             {/* Secondary Actions */}
             <div className="flex flex-wrap items-center gap-6 pt-2 text-xs text-[#5C6168]">

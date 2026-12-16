@@ -73,7 +73,7 @@ export const BRAND_LOGO_URL =
   'https://i.postimg.cc/5NX5YbB4/Logotipo-dourado-Narea-com-espiral-organica.png';
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
-  brandName: 'SOUL MARÉA',
+  brandName: 'MARÉA',
   logoUrl: BRAND_LOGO_URL,
   whatsapp: '',
   instagramUrl: 'https://www.instagram.com/soul_marea/',
@@ -81,7 +81,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   address: '',
   supportHours: 'Segunda a Sexta, das 9h às 18h',
   institutionalText:
-    'A SOUL MARÉA nasce do encontro entre a leveza do litoral brasileiro e a estética editorial contemporânea. Peças criadas para acompanhar dias de sol com cor, feminilidade e autenticidade.',
+    'A MARÉA nasce do encontro entre a leveza do litoral brasileiro e a estética editorial contemporânea. Peças criadas para acompanhar dias de sol com cor, feminilidade e autenticidade.',
   privacyPolicy:
     'Respeitamos integralmente a privacidade de nossos clientes. Os dados informados no cadastro e checkout são utilizados exclusivamente para processamento de pedidos, entrega e atendimento solicitado.',
   returnsPolicy:
@@ -97,7 +97,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
     {
       id: 'ig-1',
       imageUrl: EDITORIAL_IMAGES.heroMain,
-      caption: 'Soul Maréa Editorial — Verão à beira-mar',
+      caption: 'Maréa Editorial — Verão à beira-mar',
       permalink: 'https://www.instagram.com/soul_marea/',
       mediaType: 'IMAGE',
     },
@@ -123,7 +123,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
       mediaType: 'IMAGE',
     },
   ] satisfies InstagramGalleryItem[],
-  paymentMethods: ['Pix', 'Cartão de Crédito', 'Mercado Pago', 'InfinitePay'],
+  paymentMethods: ['InfinitePay (Pix e Cartão de Crédito)'],
   originCep: '01001-000',
   correiosPacEnabled: true,
   correiosSedexEnabled: true,
@@ -234,7 +234,7 @@ export const DEFAULT_COLLECTIONS: Collection[] = [
     name: 'Brisa Tropical',
     slug: 'brisa-tropical',
     subtitle: 'Rosa hibisco, coral e estampas vibrantes',
-    description: 'Uma leitura solar e feminina das cores vibrantes que definem a personalidade Soul Maréa.',
+    description: 'Uma leitura solar e feminina das cores vibrantes que definem a personalidade Maréa.',
     coverImage: EDITORIAL_IMAGES.collectionRosa,
     isFeatured: true,
     isPublished: true,

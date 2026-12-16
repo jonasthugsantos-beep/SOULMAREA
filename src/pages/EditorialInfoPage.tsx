@@ -19,7 +19,7 @@ export function EditorialInfoPage({ type }: { type: EditorialPageType }) {
   > = {
     institucional: {
       kicker: 'Sobre a Marca',
-      title: 'SOUL MARÉA',
+      title: 'MARÉA',
       body: settings.institutionalText || '',
     },
     contato: {

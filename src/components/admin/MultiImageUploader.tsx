@@ -8,6 +8,7 @@ interface MultiImageUploaderProps {
   onChange: (next: string[]) => void;
   multiple?: boolean;
   label?: string;
+  allowInlineFallback?: boolean;
 }
 
 export function MultiImageUploader({
@@ -15,6 +16,7 @@ export function MultiImageUploader({
   onChange,
   multiple = true,
   label = 'Fotografias',
+  allowInlineFallback = false,
 }: MultiImageUploaderProps) {
   const { showToast } = useStore();
   const [uploading, setUploading] = useState(false);
@@ -29,7 +31,7 @@ export function MultiImageUploader({
       const files = Array.from(fileList);
       const uploadedUrls: string[] = [];
       for (const file of files) {
-        const res = await uploadMediaFile(file);
+        const res = await uploadMediaFile(file, { allowInlineFallback });
         uploadedUrls.push(res.url);
       }
       if (multiple) {

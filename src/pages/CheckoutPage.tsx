@@ -1,17 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, Lock, Truck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { AlertCircle, CreditCard, Loader2, Lock, QrCode, ShieldCheck, Truck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { formatBRL, formatCep } from '../lib/formatters';
 import {
   createPaymentCheckout,
-  fetchServerHealth,
   lookupCep,
   quoteShipping,
 } from '../services/apiService';
 import { createOrderTransaction } from '../services/firestoreService';
-import type { PaymentMethod, ServerIntegrationHealth, ShippingQuote } from '../types';
+import type { Order, ShippingQuote } from '../types';
 
 export function CheckoutPage() {
   const { user, privateInfo } = useAuth();
@@ -25,8 +24,6 @@ export function CheckoutPage() {
     refreshStoreData,
     showToast,
   } = useStore();
-  const navigate = useNavigate();
-
   const [customerName, setCustomerName] = useState(user?.displayName || '');
   const [customerEmail, setCustomerEmail] = useState(user?.email || privateInfo?.email || '');
   const [customerWhatsapp, setCustomerWhatsapp] = useState(privateInfo?.whatsapp || '');
@@ -45,13 +42,9 @@ export function CheckoutPage() {
   const [shippingMessage, setShippingMessage] = useState<string | null>(null);
   const [cepLoading, setCepLoading] = useState(false);
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix');
-  const [health, setHealth] = useState<ServerIntegrationHealth | null>(null);
+  const [pendingOrder, setPendingOrder] = useState<Order | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    fetchServerHealth().then(setHealth);
-  }, []);
 
   useEffect(() => {
     if (user?.displayName && !customerName) setCustomerName(user.displayName);
@@ -117,7 +110,7 @@ export function CheckoutPage() {
 
   async function handleSubmitOrder(e: React.FormEvent) {
     e.preventDefault();
-    if (cart.length === 0) return;
+    if (cart.length === 0 || submitting) return;
 
     if (!customerName.trim() || !customerEmail.trim() || !customerWhatsapp.trim()) {
       showToast('Preencha nome, e-mail e WhatsApp.', 'error');
@@ -129,36 +122,42 @@ export function CheckoutPage() {
     }
 
     setSubmitting(true);
+    setPaymentError(null);
     try {
-      const order = await createOrderTransaction({
-        userId: user?.uid || null,
-        customerName,
-        customerEmail,
-        customerWhatsapp,
-        customerCpf: customerCpf || undefined,
-        shippingAddress: {
-          cep,
-          state: stateUf,
-          city,
-          neighborhood,
-          street,
-          number,
-          complement,
-        },
-        items: cart,
-        discount: discountAmount,
-        shippingCost,
-        shippingMethod: selectedQuote
-          ? `${selectedQuote.carrier} - ${selectedQuote.service}`
-          : 'A combinar / Pendente de cotação',
-        coupon: appliedCoupon,
-        paymentMethod,
-      });
+      const order =
+        pendingOrder ||
+        (await createOrderTransaction({
+          userId: user?.uid || null,
+          customerName,
+          customerEmail,
+          customerWhatsapp,
+          customerCpf: customerCpf || undefined,
+          shippingAddress: {
+            cep,
+            state: stateUf,
+            city,
+            neighborhood,
+            street,
+            number,
+            complement,
+          },
+          items: cart,
+          discount: discountAmount,
+          shippingCost,
+          shippingMethod: selectedQuote
+            ? `${selectedQuote.carrier} - ${selectedQuote.service}`
+            : 'A combinar / Pendente de cotação',
+          coupon: appliedCoupon,
+          paymentMethod: 'infinite_pay',
+        }));
+
+      if (!pendingOrder) {
+        setPendingOrder(order);
+      }
 
       const paymentSession = await createPaymentCheckout({
         orderId: order.id,
         orderNumber: order.orderNumber,
-        paymentMethod,
         customerEmail,
         customerName,
         items: order.items.map((i) => ({
@@ -168,34 +167,33 @@ export function CheckoutPage() {
         })),
         shippingCost,
         discount: discountAmount,
+        redirectPath: `/pedido/${encodeURIComponent(order.orderNumber)}`,
       });
 
       try {
-        sessionStorage.setItem(
-          `soul_marea_order_${order.orderNumber}`,
-          JSON.stringify({ order, paymentNotice: paymentSession.message || null })
-        );
+        const storedPayload = JSON.stringify({
+          order,
+          orderNsu: paymentSession.orderNsu,
+        });
+        sessionStorage.setItem(`soul_marea_order_${order.orderNumber}`, storedPayload);
+        if (paymentSession.orderNsu) {
+          sessionStorage.setItem(`soul_marea_order_nsu_${paymentSession.orderNsu}`, storedPayload);
+        }
       } catch {
         // ignore sessionStorage limits
       }
 
       clearCart();
-      await refreshStoreData();
+      refreshStoreData().catch(() => undefined);
 
-      if (paymentSession.configured && paymentSession.checkoutUrl) {
-        window.location.href = paymentSession.checkoutUrl;
-        return;
-      }
-
-      navigate(`/pedido/${order.orderNumber}`, {
-        state: { order, paymentNotice: paymentSession.message || null },
-      });
+      window.location.href = paymentSession.checkoutUrl;
     } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : 'Não foi possível finalizar o pedido.',
-        'error'
-      );
-    } finally {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Não foi possível gerar o link de pagamento. Tente novamente.';
+      setPaymentError(message);
+      showToast(message, 'error');
       setSubmitting(false);
     }
   }
@@ -452,58 +450,43 @@ export function CheckoutPage() {
 
             <section className="space-y-4">
               <h2 className="font-display text-2xl border-b border-black/10 pb-3">
-                03. Forma de Pagamento
+                03. Pagamento InfinitePay
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {[
-                  { id: 'pix', label: 'Pix', configured: health?.mercadoPagoConfigured },
-                  {
-                    id: 'credit_card',
-                    label: 'Cartão de Crédito',
-                    configured: health?.mercadoPagoConfigured,
-                  },
-                  {
-                    id: 'mercado_pago',
-                    label: 'Mercado Pago',
-                    configured: health?.mercadoPagoConfigured,
-                  },
-                  {
-                    id: 'infinite_pay',
-                    label: 'InfinitePay',
-                    configured: health?.infinitePayConfigured,
-                  },
-                ].map((opt) => (
-                  <label
-                    key={opt.id}
-                    className={`p-4 border cursor-pointer flex items-center justify-between ${
-                      paymentMethod === opt.id
-                        ? 'border-[#1F2328] bg-white'
-                        : 'border-black/15 bg-white/50'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        checked={paymentMethod === opt.id}
-                        onChange={() => setPaymentMethod(opt.id as PaymentMethod)}
-                        className="accent-[#1F2328]"
-                      />
-                      <span className="text-sm font-medium">{opt.label}</span>
+
+              <div className="p-5 border border-[#1F2328] bg-white space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <ShieldCheck className="w-5 h-5 text-[#009BA8] shrink-0" />
+                    <div>
+                      <p className="text-sm font-semibold text-[#1F2328]">
+                        Checkout Integrado InfinitePay
+                      </p>
+                      <p className="text-xs text-[#5C6168]">
+                        Ambiente criptografado com confirmação instantânea
+                      </p>
                     </div>
-                    <span className="text-[10px] tracking-wider uppercase text-[#5C6168]">
-                      {opt.configured ? 'Ativo' : 'Aguardando credenciais'}
-                    </span>
-                  </label>
-                ))}
+                  </div>
+                  <span className="text-[10px] tracking-[0.16em] uppercase text-[#009BA8] font-semibold">
+                    Único Meio Ativo
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-black/10 text-xs text-[#5C6168]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <QrCode className="w-3.5 h-3.5 text-[#009BA8]" />
+                    Pix com aprovação na hora
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CreditCard className="w-3.5 h-3.5 text-[#009BA8]" />
+                    Cartão de Crédito em até {settings.installmentMax || 6}x
+                  </span>
+                </div>
               </div>
 
-              {health && !health.mercadoPagoConfigured && !health.infinitePayConfigured && (
-                <div className="flex items-start gap-2.5 text-xs text-[#5C6168] bg-[#EFE6DD]/70 p-4 border border-black/10">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#D93879]" />
-                  <span>
-                    As credenciais dos gateways de pagamento ainda não foram definidas no servidor. Seu pedido será salvo no banco como <strong>Pendente</strong> (sem simulação de pagamento aprovado).
-                  </span>
+              {paymentError && (
+                <div className="flex items-start gap-2.5 text-xs text-[#D93879] bg-[#D93879]/10 p-4 border border-[#D93879]/30">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{paymentError}</span>
                 </div>
               )}
             </section>
@@ -574,9 +557,16 @@ export function CheckoutPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-luxury w-full py-4 bg-[#1F2328] text-white text-[11px] tracking-[0.24em] uppercase font-medium hover:bg-[#009BA8] disabled:opacity-50"
+              className="btn-luxury w-full py-4 bg-[#1F2328] text-white text-[11px] tracking-[0.24em] uppercase font-medium hover:bg-[#009BA8] disabled:opacity-50 inline-flex items-center justify-center gap-2"
             >
-              {submitting ? 'Registrando Pedido...' : 'Confirmar Pedido'}
+              {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>
+                {submitting
+                  ? 'Gerando Link de Pagamento...'
+                  : pendingOrder
+                    ? 'Tentar Pagamento Novamente'
+                    : 'Fazer Pagamento'}
+              </span>
             </button>
           </div>
         </form>

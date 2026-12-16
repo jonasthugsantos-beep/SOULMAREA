@@ -81,7 +81,7 @@ export function SearchOverlay() {
               <div className="mt-6">
                 <div className="flex items-center justify-between mb-4">
                   <p className="text-[11px] tracking-[0.22em] uppercase text-[#5C6168]">
-                    {queryText ? `Resultados para "${queryText}"` : 'Destaques SOUL MARÉA'}
+                    {queryText ? `Resultados para "${queryText}"` : 'Destaques MARÉA'}
                   </p>
                   <button
                     type="button"

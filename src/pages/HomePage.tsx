@@ -103,7 +103,7 @@ export function HomePage() {
         <div className="relative z-10 h-full max-w-[1440px] mx-auto px-5 sm:px-10 pb-14 sm:pb-20 flex flex-col justify-end text-white">
           <div className="max-w-2xl space-y-4">
             <p className="hero-reveal text-[11px] tracking-[0.34em] uppercase text-[#F8BBD0]">
-              {settings.brandName || 'SOUL MARÉA'} · Resortwear Editorial
+              {settings.brandName || 'MARÉA'} · Resortwear Editorial
             </p>
             <h1 className="hero-reveal hero-reveal-delay-1 font-display text-4xl sm:text-6xl lg:text-7xl font-normal leading-[1.03] text-balance">
               {heroBanner.title}
@@ -201,7 +201,7 @@ export function HomePage() {
                 Edições Autorais
               </p>
               <h2 className="font-display text-3xl sm:text-5xl font-normal">
-                Coleções Soul Maréa
+                Coleções Maréa
               </h2>
             </div>
             <Link
@@ -399,7 +399,7 @@ export function HomePage() {
                 @soul_marea
               </p>
               <h2 className="font-display text-3xl sm:text-5xl font-normal">
-                FOLLOW SOUL MARÉA
+                FOLLOW MARÉA
               </h2>
             </div>
             <a
@@ -428,7 +428,7 @@ export function HomePage() {
               >
                 <img
                   src={item.imageUrl}
-                  alt={item.caption || 'SOUL MARÉA Instagram'}
+                  alt={item.caption || 'MARÉA Instagram'}
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"

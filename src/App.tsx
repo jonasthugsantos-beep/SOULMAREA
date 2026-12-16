@@ -14,16 +14,34 @@ import { AuthProvider } from './context/AuthContext';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { HomePage } from './pages/HomePage';
 
-const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })));
-const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
-const CartPage = lazy(() => import('./pages/CartPage').then((m) => ({ default: m.CartPage })));
-const CatalogPage = lazy(() => import('./pages/CatalogPage').then((m) => ({ default: m.CatalogPage })));
-const CheckoutPage = lazy(() => import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
-const CollectionsPage = lazy(() => import('./pages/CollectionsPage').then((m) => ({ default: m.CollectionsPage })));
-const EditorialInfoPage = lazy(() => import('./pages/EditorialInfoPage').then((m) => ({ default: m.EditorialInfoPage })));
-const FavoritesPage = lazy(() => import('./pages/FavoritesPage').then((m) => ({ default: m.FavoritesPage })));
-const OrderConfirmationPage = lazy(() => import('./pages/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage })));
-const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })));
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  loader: () => Promise<{ default: T }>
+) {
+  return lazy(async () => {
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await loader();
+      } catch (err) {
+        lastError = err;
+        await new Promise((r) => setTimeout(r, 350 * (attempt + 1)));
+      }
+    }
+    throw lastError;
+  });
+}
+
+const AccountPage = lazyWithRetry(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })));
+const AdminPage = lazyWithRetry(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+const CartPage = lazyWithRetry(() => import('./pages/CartPage').then((m) => ({ default: m.CartPage })));
+const CatalogPage = lazyWithRetry(() => import('./pages/CatalogPage').then((m) => ({ default: m.CatalogPage })));
+const CheckoutPage = lazyWithRetry(() => import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
+const CollectionsPage = lazyWithRetry(() => import('./pages/CollectionsPage').then((m) => ({ default: m.CollectionsPage })));
+const EditorialInfoPage = lazyWithRetry(() => import('./pages/EditorialInfoPage').then((m) => ({ default: m.EditorialInfoPage })));
+const FavoritesPage = lazyWithRetry(() => import('./pages/FavoritesPage').then((m) => ({ default: m.FavoritesPage })));
+const OrderConfirmationPage = lazyWithRetry(() => import('./pages/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage })));
+const ProductDetailPage = lazyWithRetry(() => import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })));
 
 function RouteFallback() {
   return (
@@ -39,7 +57,7 @@ function ScrollToTopAndSeo() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    const brand = settings.brandName || 'SOUL MARÉA';
+    const brand = settings.brandName || 'MARÉA';
     const routeTitles: Record<string, string> = {
       '/': `${brand} — Moda Praia Editorial & Resortwear`,
       '/catalogo': `Catálogo Completo — ${brand}`,
@@ -47,6 +65,7 @@ function ScrollToTopAndSeo() {
       '/favoritos': `Favoritos — ${brand}`,
       '/carrinho': `Sacola — ${brand}`,
       '/checkout': `Checkout — ${brand}`,
+      '/obrigado': `Confirmação de Pagamento — ${brand}`,
       '/minha-conta': `Minha Conta — ${brand}`,
       '/meus-pedidos': `Histórico de Pedidos — ${brand}`,
       '/institucional': `Institucional — ${brand}`,
@@ -187,6 +206,14 @@ function AppRoutes() {
           />
           <Route
             path="/pedido/:orderNumber"
+            element={
+              <StorefrontShell>
+                <OrderConfirmationPage />
+              </StorefrontShell>
+            }
+          />
+          <Route
+            path="/obrigado"
             element={
               <StorefrontShell>
                 <OrderConfirmationPage />

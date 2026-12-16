@@ -31,7 +31,7 @@ export function VirtualAssistant() {
     {
       id: 'welcome',
       sender: 'marina',
-      text: 'Olá! Sou a Marina, consultora da SOUL MARÉA. Posso tirar dúvidas rápidas sobre modelagens, prazos e coleções ou te conectar direto às nossas redes sociais.',
+      text: 'Olá! Sou a Marina, consultora da MARÉA. Posso tirar dúvidas rápidas sobre modelagens, prazos e coleções ou te conectar direto às nossas redes sociais.',
       showSocialLinks: true,
     },
   ]);
@@ -41,7 +41,7 @@ export function VirtualAssistant() {
   const instagramHref = settings.instagramUrl || 'https://www.instagram.com/soul_marea/';
   const whatsappHref = buildWhatsAppSupportLink(
     settings,
-    'Olá! Conversei com a Marina no site da SOUL MARÉA e gostaria de atendimento.'
+    'Olá! Conversei com a Marina no site da MARÉA e gostaria de atendimento.'
   );
 
   useEffect(() => {
@@ -116,12 +116,12 @@ export function VirtualAssistant() {
       };
     }
 
-    if (q.includes('pagamento') || q.includes('pix') || q.includes('cartao') || q.includes('parcela')) {
+    if (q.includes('pagamento') || q.includes('pix') || q.includes('cartao') || q.includes('parcela') || q.includes('infinitepay')) {
       const maxInst = settings.installmentMax || 6;
       return {
         id: `m-${Date.now()}`,
         sender: 'marina',
-        text: `Aceitamos Pix, Cartão de Crédito em até ${maxInst}x sem juros, Mercado Pago e InfinitePay. Precisa de auxílio para concluir sua compra?`,
+        text: `Os pagamentos são processados exclusivamente pelo Checkout Integrado InfinitePay, com Pix à vista ou Cartão de Crédito em até ${maxInst}x sem juros. Precisa de auxílio para concluir sua compra?`,
         showSocialLinks: true,
       };
     }
@@ -129,7 +129,7 @@ export function VirtualAssistant() {
     return {
       id: `m-${Date.now()}`,
       sender: 'marina',
-      text: 'Adorei conversar com você! Para atendimento exclusivo, consultoria de estilo e novidades em primeira mão, siga a SOUL MARÉA no Instagram @soul_marea ou chame nossa equipe no WhatsApp.',
+      text: 'Adorei conversar com você! Para atendimento exclusivo, consultoria de estilo e novidades em primeira mão, siga a MARÉA no Instagram @soul_marea ou chame nossa equipe no WhatsApp.',
       showSocialLinks: true,
     };
   }
@@ -160,13 +160,13 @@ export function VirtualAssistant() {
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
-          aria-label="Abrir atendimento com Marina, assistente virtual SOUL MARÉA"
+          aria-label="Abrir atendimento com Marina, assistente virtual MARÉA"
           className="btn-luxury flex items-center gap-2.5 bg-[#FAF8F5]/95 backdrop-blur-md border border-black/15 pl-1.5 pr-3.5 sm:pr-4 py-1.5 rounded-full shadow-lg text-left hover:border-[#009BA8]/50"
         >
           <span className="relative shrink-0">
             <img
               src={EDITORIAL_IMAGES.assistantMarina}
-              alt="Marina — Consultora SOUL MARÉA"
+              alt="Marina — Consultora MARÉA"
               referrerPolicy="no-referrer"
               className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover object-top border border-black/10"
             />
@@ -180,7 +180,7 @@ export function VirtualAssistant() {
               Marina
             </span>
             <span className="hidden sm:block text-[10px] tracking-[0.12em] uppercase text-[#009BA8]">
-              Consultora Soul Maréa
+              Consultora Maréa
             </span>
           </span>
         </button>
@@ -194,7 +194,7 @@ export function VirtualAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.97 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            aria-label="Chat com Marina, consultora SOUL MARÉA"
+            aria-label="Chat com Marina, consultora MARÉA"
             className="fixed bottom-20 left-4 sm:bottom-24 sm:left-6 z-40 w-[calc(100vw-2rem)] sm:w-[368px] max-h-[72vh] bg-[#FAF8F5] text-[#1F2328] rounded-3xl border border-black/15 shadow-2xl overflow-hidden flex flex-col"
           >
             {/* Header with Humanized Portrait */}
@@ -212,7 +212,7 @@ export function VirtualAssistant() {
                 <div className="min-w-0">
                   <p className="font-display text-xl leading-none tracking-wide">Marina</p>
                   <p className="text-[10px] tracking-[0.18em] uppercase text-[#F8BBD0] mt-1 truncate">
-                    Consultora Digital · Soul Maréa
+                    Consultora Digital · Maréa
                   </p>
                 </div>
               </div>

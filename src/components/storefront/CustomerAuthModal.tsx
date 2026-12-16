@@ -85,7 +85,7 @@ export function CustomerAuthModal() {
                 <ShoppingBag className="w-4 h-4 text-[#2EC4B6]" />
                 <div>
                   <p className="text-[10px] tracking-[0.22em] uppercase text-[#F8BBD0]">
-                    Sacola Soul Maréa
+                    Sacola Maréa
                   </p>
                   <p className="font-display text-xl leading-tight">
                     Identifique-se para continuar

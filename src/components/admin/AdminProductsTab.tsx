@@ -662,6 +662,7 @@ export function AdminProductsTab({
               images={editing.images}
               onChange={(next) => setEditing({ ...editing, images: next })}
               label="Galeria de Fotografias (a primeira é a imagem principal)"
+              allowInlineFallback
             />
           </div>
 

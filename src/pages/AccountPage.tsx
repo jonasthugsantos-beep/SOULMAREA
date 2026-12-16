@@ -86,7 +86,7 @@ export function AccountPage() {
         showToast('Conta criada com sucesso!', 'success');
       } else {
         await signInWithEmail(authEmail, authPassword);
-        showToast('Bem-vinda de volta à SOUL MARÉA.', 'success');
+        showToast('Bem-vinda de volta à MARÉA.', 'success');
       }
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Erro ao acessar conta.');
@@ -147,7 +147,7 @@ export function AccountPage() {
         <div className="max-w-md w-full bg-white rounded-3xl border border-black/10 p-8 sm:p-10 space-y-5 shadow-sm">
           <div className="text-center space-y-2">
             <User className="w-8 h-8 stroke-[1.3] mx-auto text-[#009BA8]" />
-            <h1 className="font-display text-3xl">Minha Conta SOUL MARÉA</h1>
+            <h1 className="font-display text-3xl">Minha Conta MARÉA</h1>
             <p className="text-xs text-[#5C6168] leading-relaxed">
               Entre com seu e-mail e senha ou crie um cadastro rápido com senha de 6 dígitos.
             </p>

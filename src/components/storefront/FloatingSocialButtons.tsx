@@ -44,7 +44,7 @@ export function FloatingSocialButtons() {
 
   return (
     <div
-      aria-label="Canais oficiais SOUL MARÉA"
+      aria-label="Canais oficiais MARÉA"
       className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 flex flex-col items-end gap-2.5"
     >
       {/* Official Instagram Floating Button */}
@@ -52,7 +52,7 @@ export function FloatingSocialButtons() {
         href={instagramHref}
         target="_blank"
         rel="noreferrer"
-        aria-label="Instagram oficial SOUL MARÉA"
+        aria-label="Instagram oficial MARÉA"
         className="group relative flex items-center"
       >
         <span className="pointer-events-none mr-2.5 hidden sm:inline-block rounded-full bg-[#1F2328] px-3 py-1 text-[10px] tracking-[0.18em] uppercase text-white opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 whitespace-nowrap shadow-md">
@@ -75,7 +75,7 @@ export function FloatingSocialButtons() {
           href={whatsappHref}
           target="_blank"
           rel="noreferrer"
-          aria-label="WhatsApp oficial SOUL MARÉA"
+          aria-label="WhatsApp oficial MARÉA"
           className="group relative flex items-center"
         >
           <span className="pointer-events-none mr-2.5 hidden sm:inline-block rounded-full bg-[#1F2328] px-3 py-1 text-[10px] tracking-[0.18em] uppercase text-white opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 whitespace-nowrap shadow-md">
@@ -89,7 +89,7 @@ export function FloatingSocialButtons() {
         <button
           type="button"
           onClick={handleWhatsAppFallback}
-          aria-label="Atendimento WhatsApp SOUL MARÉA"
+          aria-label="Atendimento WhatsApp MARÉA"
           className="group relative flex items-center"
         >
           <span className="pointer-events-none mr-2.5 hidden sm:inline-block rounded-full bg-[#1F2328] px-3 py-1 text-[10px] tracking-[0.18em] uppercase text-white opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 whitespace-nowrap shadow-md">

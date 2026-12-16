@@ -161,7 +161,7 @@ export function CatalogPage() {
           ? 'Novidades'
           : initialSearch
             ? `Busca: "${initialSearch}"`
-            : 'Catálogo SOUL MARÉA';
+            : 'Catálogo MARÉA';
 
   const headerDescription =
     activeCollection?.description || activeCategory?.description || '';

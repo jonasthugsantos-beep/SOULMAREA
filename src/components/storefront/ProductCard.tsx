@@ -66,7 +66,7 @@ export function ProductCard({ product }: { product: Product }) {
               </>
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#EFE6DD] to-[#FAF8F5] text-xs tracking-[0.2em] uppercase text-[#5C6168]">
-                SOUL MARÉA
+                MARÉA
               </div>
             )}
           </Link>

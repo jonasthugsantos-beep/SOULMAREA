@@ -182,7 +182,7 @@ export function AdminPage() {
             {settings.logoUrl ? (
               <img
                 src={settings.logoUrl}
-                alt={`Logotipo ${settings.brandName || 'SOUL MARÉA'}`}
+                alt={`Logotipo ${settings.brandName || 'MARÉA'}`}
                 referrerPolicy="no-referrer"
                 className="h-11 w-auto mx-auto object-contain drop-shadow-[0_1px_2px_rgba(31,35,40,0.45)] contrast-115 brightness-95"
               />
@@ -190,7 +190,7 @@ export function AdminPage() {
               <Shield className="w-8 h-8 stroke-[1.4] mx-auto text-[#009BA8]" />
             )}
             <p className="text-[11px] tracking-[0.24em] uppercase text-[#5C6168]">
-              {settings.brandName || 'SOUL MARÉA'}
+              {settings.brandName || 'MARÉA'}
             </p>
             <h1 className="font-display text-3xl">Painel Administrativo</h1>
             <p className="text-xs text-[#5C6168]">
@@ -322,7 +322,7 @@ export function AdminPage() {
                   className="h-8 w-auto object-contain drop-shadow-[0_1px_2px_rgba(31,35,40,0.45)] contrast-115 brightness-95"
                 />
               )}
-              <span>{settings.brandName || 'SOUL MARÉA'}</span>
+              <span>{settings.brandName || 'MARÉA'}</span>
             </Link>
             <span className="text-xs text-[#5C6168] hidden sm:inline">
               · Painel Administrativo

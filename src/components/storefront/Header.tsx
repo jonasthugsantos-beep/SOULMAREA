@@ -23,7 +23,7 @@ export function Header() {
 
   const notices = [
     `PARCELAMENTO EM ATÉ ${maxInstallments}X SEM JUROS`,
-    'EDITIONS VERÃO SOUL MARÉA · NOVIDADES NO AR',
+    'EDITIONS VERÃO MARÉA · NOVIDADES NO AR',
     'ATENDIMENTO PERSONALIZADO VIA INSTAGRAM & WHATSAPP',
   ];
 
@@ -88,7 +88,7 @@ export function Header() {
             {settings.logoUrl && (
               <img
                 src={settings.logoUrl}
-                alt={`Logotipo ${settings.brandName || 'SOUL MARÉA'}`}
+                alt={`Logotipo ${settings.brandName || 'MARÉA'}`}
                 referrerPolicy="no-referrer"
                 className={`h-8 sm:h-9 w-auto object-contain shrink-0 transition-[filter] duration-300 ${
                   transparentMode
@@ -97,7 +97,7 @@ export function Header() {
                 }`}
               />
             )}
-            <span>{settings.brandName || 'SOUL MARÉA'}</span>
+            <span>{settings.brandName || 'MARÉA'}</span>
           </Link>
 
           {/* Zone 2: Desktop Editorial Navigation */}
@@ -201,7 +201,7 @@ export function Header() {
                 <div className="col-span-3 flex flex-col justify-between border-r border-black/10 pr-6">
                   <div>
                     <p className="text-[11px] tracking-[0.22em] uppercase text-[#5C6168] mb-4">
-                      Coleções Soul Maréa
+                      Coleções Maréa
                     </p>
                     <ul className="space-y-3">
                       {collections.map((col) => (
@@ -284,7 +284,7 @@ export function Header() {
                       />
                     )}
                     <span className="font-display text-lg tracking-[0.22em] uppercase">
-                      {settings.brandName || 'SOUL MARÉA'}
+                      {settings.brandName || 'MARÉA'}
                     </span>
                   </div>
                   <button

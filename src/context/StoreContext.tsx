@@ -126,8 +126,9 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 function mergeStoreSettings(dbSettings: StoreSettings | null): StoreSettings {
   if (!dbSettings) return DEFAULT_STORE_SETTINGS;
   const rawBrand = (dbSettings.brandName || '').trim();
+  const upperBrand = rawBrand.toUpperCase();
   const normalizedBrandName =
-    !rawBrand || rawBrand.toUpperCase() === 'SOUL MAREA'
+    !rawBrand || upperBrand === 'SOUL MAREA' || upperBrand === 'SOUL MARÉA'
       ? DEFAULT_STORE_SETTINGS.brandName
       : rawBrand;
   return {
@@ -135,6 +136,7 @@ function mergeStoreSettings(dbSettings: StoreSettings | null): StoreSettings {
     ...dbSettings,
     brandName: normalizedBrandName,
     logoUrl: dbSettings.logoUrl || DEFAULT_STORE_SETTINGS.logoUrl,
+    paymentMethods: DEFAULT_STORE_SETTINGS.paymentMethods,
     styleSectionSubtitle:
       dbSettings.styleSectionSubtitle !== undefined
         ? dbSettings.styleSectionSubtitle

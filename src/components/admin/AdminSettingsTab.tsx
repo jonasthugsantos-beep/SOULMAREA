@@ -40,12 +40,7 @@ export function AdminSettingsTab({
       originCep: settings.originCep || '01001-000',
       correiosPacEnabled: settings.correiosPacEnabled !== false,
       correiosSedexEnabled: settings.correiosSedexEnabled !== false,
-      melhorEnvioEnabled: false,
-      jadlogEnabled: false,
-      mercadoPagoEnabled: true,
-      infinitePayEnabled: false,
-      pixEnabled: true,
-      creditCardEnabled: true,
+      infinitePayEnabled: true,
       instagramEmbedMode: 'gallery',
     }
   );
@@ -69,13 +64,20 @@ export function AdminSettingsTab({
     try {
       const storePayload: StoreSettings = {
         ...form,
+        paymentMethods: ['InfinitePay (Pix e Cartão de Crédito)'],
         originCep: intForm.originCep || form.originCep || '01001-000',
         correiosPacEnabled: intForm.correiosPacEnabled !== false,
         correiosSedexEnabled: intForm.correiosSedexEnabled !== false,
       };
       await Promise.all([
         saveStoreSettingsAdmin(storePayload),
-        saveIntegrationSettingsAdmin(intForm),
+        saveIntegrationSettingsAdmin({
+          originCep: intForm.originCep || '01001-000',
+          correiosPacEnabled: intForm.correiosPacEnabled !== false,
+          correiosSedexEnabled: intForm.correiosSedexEnabled !== false,
+          infinitePayEnabled: true,
+          instagramEmbedMode: intForm.instagramEmbedMode || 'gallery',
+        }),
       ]);
       showToast('Configurações gerais e Correios salvas.', 'success');
       await Promise.all([onReload(), refreshStoreData()]);
@@ -151,9 +153,8 @@ export function AdminSettingsTab({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
           {[
             { label: 'Correios (PAC e SEDEX)', ok: true, env: 'Cálculo Direto Automático (Sem API)' },
+            { label: 'InfinitePay Checkout Integrado', ok: health?.infinitePayConfigured, env: 'aline-almeida-wpi · INFINITEPAY_API_KEY' },
             { label: 'Vercel Blob (Mídias)', ok: health?.vercelBlobConfigured, env: 'BLOB_READ_WRITE_TOKEN' },
-            { label: 'Mercado Pago (Pix/Cartão)', ok: health?.mercadoPagoConfigured, env: 'MERCADOPAGO_ACCESS_TOKEN' },
-            { label: 'InfinitePay', ok: health?.infinitePayConfigured, env: 'INFINITEPAY_HANDLE' },
             { label: 'Instagram Meta API', ok: health?.instagramApiConfigured, env: 'INSTAGRAM_ACCESS_TOKEN' },
           ].map((item) => (
             <div key={item.env} className="border border-black/10 p-3 flex items-start gap-2.5">
@@ -290,7 +291,7 @@ export function AdminSettingsTab({
 
         <MultiImageUploader
           multiple={false}
-          label="Logotipo (opcional — se vazio exibe tipografia SOUL MARÉA)"
+          label="Logotipo (opcional — se vazio exibe tipografia MARÉA)"
           images={form.logoUrl ? [form.logoUrl] : []}
           onChange={(urls) => setForm({ ...form, logoUrl: urls[0] || '' })}
         />

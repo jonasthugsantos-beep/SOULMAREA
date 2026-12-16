@@ -19,7 +19,7 @@ export function Footer() {
     try {
       await subscribeNewsletter(email);
       setEmail('');
-      showToast('Inscrição confirmada na newsletter SOUL MARÉA.', 'success');
+      showToast('Inscrição confirmada na newsletter MARÉA.', 'success');
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : 'Não foi possível concluir a inscrição.',
@@ -41,17 +41,17 @@ export function Footer() {
                 {settings.logoUrl && (
                   <img
                     src={settings.logoUrl}
-                    alt={`Logotipo ${settings.brandName || 'SOUL MARÉA'}`}
+                    alt={`Logotipo ${settings.brandName || 'MARÉA'}`}
                     referrerPolicy="no-referrer"
                     className="h-10 sm:h-11 w-auto object-contain shrink-0 drop-shadow-[0_1px_2px_rgba(31,35,40,0.42)] contrast-115 brightness-95"
                   />
                 )}
                 <h2 className="font-display text-2xl sm:text-3xl tracking-[0.24em] uppercase">
-                  {settings.brandName || 'SOUL MARÉA'}
+                  {settings.brandName || 'MARÉA'}
                 </h2>
               </Link>
               <p className="text-sm text-[#5C6168] max-w-sm mt-3 leading-relaxed">
-                Receba em primeira mão os novos lançamentos, coleções e campanhas editoriais da SOUL MARÉA.
+                Receba em primeira mão os novos lançamentos, coleções e campanhas editoriais da MARÉA.
               </p>
             </div>
 
@@ -161,23 +161,21 @@ export function Footer() {
                   </a>
                 )}
               </div>
-              {settings.paymentMethods && settings.paymentMethods.length > 0 && (
-                <div className="pt-3">
-                  <p className="text-[10px] tracking-[0.18em] uppercase text-[#5C6168] mb-1.5">
-                    Formas de pagamento
-                  </p>
-                  <p className="text-xs text-[#1F2328]">
-                    {settings.paymentMethods.join(' · ')}
-                  </p>
-                </div>
-              )}
+              <div className="pt-3">
+                <p className="text-[10px] tracking-[0.18em] uppercase text-[#5C6168] mb-1.5">
+                  Forma de pagamento
+                </p>
+                <p className="text-xs text-[#1F2328]">
+                  InfinitePay (Pix e Cartão de Crédito)
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5C6168]">
           <p>
-            © {new Date().getFullYear()} {settings.brandName || 'SOUL MARÉA'}. Todos os direitos reservados.
+            © {new Date().getFullYear()} {settings.brandName || 'MARÉA'}. Todos os direitos reservados.
           </p>
           <div className="flex items-center gap-6">
             <Link to="/politica-de-privacidade" className="hover:text-[#1F2328]">

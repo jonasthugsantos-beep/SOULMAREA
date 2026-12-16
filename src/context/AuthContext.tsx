@@ -92,7 +92,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!userSnap.exists()) {
         const newProfile: UserProfile = {
           uid,
-          displayName: (currentUser.displayName || 'Cliente Soul Maréa').slice(0, 120),
+          displayName: (currentUser.displayName || 'Cliente Maréa').slice(0, 120),
           photoURL: currentUser.photoURL || '',
           role: 'customer',
         };
@@ -235,7 +235,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ) {
         try {
           const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
-          await updateProfile(cred.user, { displayName: 'Admin SOUL MARÉA' });
+          await updateProfile(cred.user, { displayName: 'Admin MARÉA' });
           return;
         } catch (createErr) {
           throw new Error(formatFirebaseAuthError(createErr));

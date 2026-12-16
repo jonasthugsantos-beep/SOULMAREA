@@ -13,7 +13,7 @@ export function CollectionsPage() {
             Edições Autorais
           </p>
           <h1 className="font-display text-4xl sm:text-6xl font-normal">
-            Coleções SOUL MARÉA
+            Coleções MARÉA
           </h1>
         </div>
 

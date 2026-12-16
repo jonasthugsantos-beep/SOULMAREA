@@ -89,6 +89,13 @@ export function createApiApp(options?: { uploadsDir?: string }) {
   const app = express();
   app.set('trust proxy', 1);
 
+  app.use((req: Request & { _body?: boolean }, _res, next) => {
+    if (req.body !== undefined && typeof req.body === 'object' && req.body !== null) {
+      req._body = true;
+    }
+    next();
+  });
+
   app.use(
     express.json({
       limit: '10mb',
@@ -102,13 +109,14 @@ export function createApiApp(options?: { uploadsDir?: string }) {
   // Health & Integration Status (booleans only, zero secrets exposed)
   // -------------------------------------------------------------------------
   app.get('/api/health', (_req: Request, res: Response) => {
+    const infiniteHandle = (process.env.INFINITEPAY_HANDLE || 'aline-almeida-wpi').trim();
+    const infiniteApiKey = (process.env.INFINITEPAY_API_KEY || '').trim();
     res.json({
       ok: true,
       integrations: {
         vercelBlobConfigured: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
-        mercadoPagoConfigured: Boolean(process.env.MERCADOPAGO_ACCESS_TOKEN),
-        infinitePayConfigured: Boolean(process.env.INFINITEPAY_HANDLE),
-        melhorEnvioConfigured: false,
+        infinitePayHandleConfigured: Boolean(infiniteHandle),
+        infinitePayConfigured: Boolean(infiniteHandle && infiniteApiKey),
         correiosConfigured: true,
         instagramApiConfigured: Boolean(
           process.env.INSTAGRAM_ACCESS_TOKEN && process.env.INSTAGRAM_USER_ID
@@ -337,195 +345,322 @@ export function createApiApp(options?: { uploadsDir?: string }) {
   });
 
   // -------------------------------------------------------------------------
-  // Payment Checkout Session (Mercado Pago / InfinitePay when configured)
+  // InfinitePay Checkout Integrado (Server-Side Link Creation & Verification)
   // -------------------------------------------------------------------------
+  function buildInfinitePayItemsInCentavos(
+    rawItems: Array<{ name?: string; description?: string; quantity: number; unitPrice?: number; price?: number }>,
+    shippingCost = 0,
+    discount = 0
+  ): Array<{ quantity: number; price: number; description: string }> | null {
+    const parsedItems: Array<{ description: string; quantity: number; unitCents: number }> = [];
+
+    for (const item of rawItems) {
+      const desc = String(item.description || item.name || '').trim().slice(0, 120);
+      const qty = Math.round(Number(item.quantity));
+      const rawPrice = item.unitPrice !== undefined ? Number(item.unitPrice) : Number(item.price);
+      // If caller already sent integer centavos via `price` or BRL float via `unitPrice`, normalize cleanly:
+      // All client payloads send BRL in `unitPrice` (converted here on server to integer centavos).
+      const unitCents =
+        item.unitPrice !== undefined
+          ? Math.round(rawPrice * 100)
+          : Math.round(rawPrice);
+
+      if (!desc || !Number.isFinite(qty) || qty < 1 || qty > 100 || !Number.isFinite(unitCents) || unitCents <= 0) {
+        return null;
+      }
+      parsedItems.push({ description: desc, quantity: qty, unitCents });
+    }
+
+    if (parsedItems.length === 0) return null;
+
+    const grossProductsCents = parsedItems.reduce(
+      (sum, it) => sum + it.unitCents * it.quantity,
+      0
+    );
+    const discountCents = Math.max(0, Math.round(Number(discount || 0) * 100));
+    const safeDiscountCents = Math.min(
+      discountCents,
+      Math.max(0, grossProductsCents - parsedItems.reduce((sum, it) => sum + it.quantity, 0))
+    );
+
+    const ipItems: Array<{ quantity: number; price: number; description: string }> = [];
+
+    if (safeDiscountCents === 0) {
+      for (const it of parsedItems) {
+        ipItems.push({
+          quantity: it.quantity,
+          price: it.unitCents,
+          description: it.description,
+        });
+      }
+    } else {
+      const targetProductsCents = grossProductsCents - safeDiscountCents;
+      const ratio = targetProductsCents / grossProductsCents;
+      let allocatedCents = 0;
+
+      for (let idx = 0; idx < parsedItems.length; idx++) {
+        const it = parsedItems[idx];
+        const isLast = idx === parsedItems.length - 1;
+        const lineTargetCents = isLast
+          ? Math.max(it.quantity, targetProductsCents - allocatedCents)
+          : Math.max(it.quantity, Math.round(it.unitCents * it.quantity * ratio));
+        allocatedCents += lineTargetCents;
+
+        const baseUnit = Math.max(1, Math.floor(lineTargetCents / it.quantity));
+        const remainder = lineTargetCents - baseUnit * it.quantity;
+
+        if (remainder === 0 || it.quantity === 1) {
+          ipItems.push({
+            quantity: it.quantity,
+            price: it.quantity === 1 ? lineTargetCents : baseUnit,
+            description: it.description,
+          });
+        } else {
+          ipItems.push({
+            quantity: it.quantity - 1,
+            price: baseUnit,
+            description: it.description,
+          });
+          ipItems.push({
+            quantity: 1,
+            price: baseUnit + remainder,
+            description: it.description,
+          });
+        }
+      }
+    }
+
+    const shippingCents = Math.max(0, Math.round(Number(shippingCost || 0) * 100));
+    if (shippingCents > 0) {
+      ipItems.push({
+        quantity: 1,
+        price: shippingCents,
+        description: 'Frete Correios',
+      });
+    }
+
+    return ipItems;
+  }
+
   app.post('/api/payments/create-checkout', async (req: Request, res: Response) => {
     const {
-      orderId,
       orderNumber,
-      paymentMethod,
-      customerEmail,
-      customerName,
       items,
       shippingCost,
       discount,
+      redirectPath,
     } = req.body as {
       orderId?: string;
       orderNumber?: string;
-      paymentMethod?: string;
       customerEmail?: string;
       customerName?: string;
-      items?: Array<{ name: string; quantity: number; unitPrice: number }>;
+      items?: Array<{
+        name?: string;
+        description?: string;
+        quantity: number;
+        unitPrice?: number;
+        price?: number;
+      }>;
       shippingCost?: number;
       discount?: number;
+      redirectPath?: string;
     };
 
-    if (!orderId || !orderNumber || !Array.isArray(items) || items.length === 0) {
-      res.status(400).json({ error: 'Dados do pedido incompletos para iniciar pagamento.' });
+    if (!Array.isArray(items) || items.length === 0) {
+      res.status(400).json({
+        error: 'Não foi possível gerar o link de pagamento. Tente novamente.',
+      });
       return;
     }
 
-    const appUrl = (
-      process.env.APP_URL || `${req.protocol}://${req.get('host')}`
-    ).replace(/\/$/, '');
-    const mpToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
-    const infiniteHandle = process.env.INFINITEPAY_HANDLE;
-
-    if (
-      (paymentMethod === 'mercado_pago' ||
-        paymentMethod === 'pix' ||
-        paymentMethod === 'credit_card') &&
-      mpToken
-    ) {
-      try {
-        const mpItems = items.map((item) => ({
-          title: item.name.slice(0, 120),
-          quantity: Math.max(1, Number(item.quantity)),
-          unit_price: Math.max(0.01, Number(item.unitPrice)),
-          currency_id: 'BRL',
-        }));
-
-        if (Number(shippingCost) > 0) {
-          mpItems.push({
-            title: 'Frete Correios',
-            quantity: 1,
-            unit_price: Number(shippingCost),
-            currency_id: 'BRL',
-          });
-        }
-
-        const resp = await fetch('https://api.mercadopago.com/checkout/preferences', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${mpToken}`,
-          },
-          body: JSON.stringify({
-            external_reference: orderId,
-            items: mpItems,
-            payer: {
-              email: customerEmail,
-              name: customerName,
-            },
-            back_urls: {
-              success: `${appUrl}/pedido/${encodeURIComponent(orderNumber)}?status=success`,
-              failure: `${appUrl}/pedido/${encodeURIComponent(orderNumber)}?status=failure`,
-              pending: `${appUrl}/pedido/${encodeURIComponent(orderNumber)}?status=pending`,
-            },
-            auto_return: 'approved',
-            notification_url: `${appUrl}/api/webhooks/mercadopago`,
-            statement_descriptor: 'SOUL MAREA',
-            metadata: {
-              orderId,
-              orderNumber,
-              discount: Number(discount) || 0,
-            },
-          }),
-        });
-
-        if (resp.ok) {
-          const data = (await resp.json()) as { id?: string; init_point?: string };
-          res.json({
-            configured: true,
-            provider: 'mercado_pago',
-            preferenceId: data.id,
-            checkoutUrl: data.init_point,
-          });
-          return;
-        }
-      } catch (err) {
-        console.error('Mercado Pago preference error:', err);
-      }
+    const ipItems = buildInfinitePayItemsInCentavos(items, shippingCost, discount);
+    if (!ipItems) {
+      res.status(400).json({
+        error: 'Não foi possível gerar o link de pagamento. Tente novamente.',
+      });
+      return;
     }
 
-    if (paymentMethod === 'infinite_pay' && infiniteHandle) {
-      try {
-        const ipItems = items.map((item) => ({
-          quantity: Math.max(1, Number(item.quantity)),
-          price: Math.round(Number(item.unitPrice) * 100),
-          description: item.name.slice(0, 120),
-        }));
-        const resp = await fetch('https://api.infinitepay.io/invoices/public/checkout/links', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            handle: infiniteHandle,
-            order_nsu: orderId,
-            items: ipItems,
-            redirect_url: `${appUrl}/pedido/${encodeURIComponent(orderNumber)}`,
-            webhook_url: `${appUrl}/api/webhooks/infinitepay`,
-          }),
-        });
-        if (resp.ok) {
-          const data = (await resp.json()) as { url?: string };
-          res.json({
-            configured: true,
-            provider: 'infinite_pay',
-            checkoutUrl: data.url,
-          });
-          return;
-        }
-      } catch (err) {
-        console.error('InfinitePay checkout error:', err);
-      }
+    const infiniteHandle = (process.env.INFINITEPAY_HANDLE || 'aline-almeida-wpi').trim();
+    const infiniteApiKey = (process.env.INFINITEPAY_API_KEY || '').trim();
+
+    if (!infiniteHandle || !infiniteApiKey) {
+      console.error('InfinitePay server credentials missing: INFINITEPAY_API_KEY not set.');
+      res.status(503).json({
+        error: 'Não foi possível gerar o link de pagamento. Tente novamente.',
+      });
+      return;
     }
 
-    res.json({
-      configured: false,
-      provider: paymentMethod || 'unconfigured',
-      paymentStatus: 'awaiting_confirmation',
-      message:
-        'Pedido registrado com sucesso! Caso deseje pagamento online automático, configure MERCADOPAGO_ACCESS_TOKEN ou INFINITEPAY_HANDLE nas variáveis da Vercel.',
-    });
-  });
+    const forwardedProto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https')
+      .split(',')[0]
+      .trim();
+    const host = String(req.headers['x-forwarded-host'] || req.get('host') || '')
+      .split(',')[0]
+      .trim();
+    const detectedBaseUrl = host ? `${forwardedProto}://${host}` : '';
+    const appUrl = (process.env.APP_URL || detectedBaseUrl).replace(/\/$/, '');
 
-  // -------------------------------------------------------------------------
-  // Payment Webhooks
-  // -------------------------------------------------------------------------
-  app.post('/api/webhooks/mercadopago', async (req: Request & { rawBody?: Buffer }, res: Response) => {
-    const webhookSecret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
-    const signatureHeader = req.headers['x-signature'];
-    if (webhookSecret && typeof signatureHeader === 'string') {
-      const hmac = crypto
-        .createHmac('sha256', webhookSecret)
-        .update(req.rawBody || '')
-        .digest('hex');
-      if (!signatureHeader.includes(hmac)) {
-        res.status(401).json({ error: 'Assinatura de webhook inválida.' });
+    const orderNsu = `pedido-${Date.now()}-${crypto.randomInt(1000, 9999)}`;
+    const safeRedirectPath =
+      redirectPath && redirectPath.startsWith('/')
+        ? redirectPath
+        : orderNumber
+          ? `/pedido/${encodeURIComponent(String(orderNumber))}`
+          : '/obrigado';
+    const redirectUrl = `${appUrl}${safeRedirectPath}`;
+
+    try {
+      const resp = await fetch('https://api.checkout.infinitepay.io/links', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Api-Key': infiniteApiKey,
+        },
+        body: JSON.stringify({
+          handle: infiniteHandle,
+          order_nsu: orderNsu,
+          redirect_url: redirectUrl,
+          items: ipItems,
+        }),
+      });
+
+      if (!resp.ok) {
+        const errBody = await resp.text().catch(() => '');
+        console.error(`InfinitePay /links error (${resp.status}):`, errBody.slice(0, 300));
+        res.status(502).json({
+          error: 'Não foi possível gerar o link de pagamento. Tente novamente.',
+        });
         return;
       }
-    }
 
-    const paymentId = (req.body as { data?: { id?: string } })?.data?.id;
-    const mpToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
-    if (paymentId && mpToken) {
-      try {
-        const verifyResp = await fetch(
-          `https://api.mercadopago.com/v1/payments/${encodeURIComponent(String(paymentId))}`,
-          {
-            headers: { Authorization: `Bearer ${mpToken}` },
-          }
-        );
-        if (verifyResp.ok) {
-          const payment = (await verifyResp.json()) as {
-            status?: string;
-            external_reference?: string;
-          };
-          res.status(200).json({
-            received: true,
-            verifiedStatus: payment.status,
-            orderId: payment.external_reference,
-          });
-          return;
-        }
-      } catch (err) {
-        console.error('Mercado Pago webhook verification failed:', err);
+      const data = (await resp.json()) as { url?: string; checkout_url?: string };
+      const checkoutUrl = data.url || data.checkout_url;
+
+      if (!checkoutUrl || !checkoutUrl.startsWith('https://')) {
+        console.error('InfinitePay /links invalid URL returned.');
+        res.status(502).json({
+          error: 'Não foi possível gerar o link de pagamento. Tente novamente.',
+        });
+        return;
       }
-    }
 
-    res.status(200).json({ received: true });
+      res.json({
+        configured: true,
+        provider: 'infinite_pay',
+        orderNsu,
+        url: checkoutUrl,
+        checkoutUrl,
+      });
+    } catch (err) {
+      console.error('InfinitePay checkout request failed:', err);
+      res.status(502).json({
+        error: 'Não foi possível gerar o link de pagamento. Tente novamente.',
+      });
+    }
   });
 
+  app.post('/api/payments/verify', async (req: Request, res: Response) => {
+    const { order_nsu, transaction_nsu, slug } = req.body as {
+      order_nsu?: string;
+      transaction_nsu?: string;
+      slug?: string;
+    };
+
+    const cleanOrderNsu = String(order_nsu || '').trim().slice(0, 160);
+    const cleanTransactionNsu = String(transaction_nsu || '').trim().slice(0, 160);
+    const cleanSlug = String(slug || '').trim().slice(0, 160);
+
+    if (!cleanOrderNsu) {
+      res.status(400).json({ error: 'Parâmetro order_nsu ausente para verificação.' });
+      return;
+    }
+
+    if (!cleanTransactionNsu || !cleanSlug) {
+      res.json({
+        verified: false,
+        paid: false,
+        pending: true,
+        status: 'pending',
+        message: 'Pagamento em processamento...',
+      });
+      return;
+    }
+
+    const infiniteHandle = (process.env.INFINITEPAY_HANDLE || 'aline-almeida-wpi').trim();
+    const infiniteApiKey = (process.env.INFINITEPAY_API_KEY || '').trim();
+
+    if (!infiniteHandle || !infiniteApiKey) {
+      res.status(503).json({
+        verified: false,
+        paid: false,
+        error: 'Verificação automática indisponível no momento.',
+      });
+      return;
+    }
+
+    try {
+      const resp = await fetch('https://api.checkout.infinitepay.io/payment_check', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Api-Key': infiniteApiKey,
+        },
+        body: JSON.stringify({
+          handle: infiniteHandle,
+          order_nsu: cleanOrderNsu,
+          transaction_nsu: cleanTransactionNsu,
+          slug: cleanSlug,
+        }),
+      });
+
+      if (!resp.ok) {
+        res.status(502).json({
+          verified: false,
+          paid: false,
+          pending: true,
+          status: 'pending',
+          message: 'Pagamento em processamento...',
+        });
+        return;
+      }
+
+      const data = (await resp.json()) as {
+        success?: boolean;
+        paid?: boolean;
+        amount?: number;
+        paid_amount?: number;
+        installments?: number;
+        capture_method?: string;
+      };
+
+      const isPaid = Boolean(data.paid);
+      res.json({
+        verified: true,
+        paid: isPaid,
+        pending: !isPaid,
+        status: isPaid ? 'paid' : 'pending',
+        amount: data.amount,
+        paidAmount: data.paid_amount,
+        installments: data.installments,
+        captureMethod: data.capture_method,
+        message: isPaid ? 'Obrigado pela compra!' : 'Pagamento em processamento...',
+      });
+    } catch (err) {
+      console.error('InfinitePay payment_check error:', err);
+      res.status(502).json({
+        verified: false,
+        paid: false,
+        pending: true,
+        status: 'pending',
+        message: 'Pagamento em processamento...',
+      });
+    }
+  });
+
+  // -------------------------------------------------------------------------
+  // InfinitePay Webhook
+  // -------------------------------------------------------------------------
   app.post('/api/webhooks/infinitepay', (req: Request & { rawBody?: Buffer }, res: Response) => {
     const secret = process.env.INFINITEPAY_WEBHOOK_SECRET;
     const sig = req.headers['x-infinitepay-signature'];
@@ -534,7 +669,9 @@ export function createApiApp(options?: { uploadsDir?: string }) {
         .createHmac('sha256', secret)
         .update(req.rawBody || '')
         .digest('hex');
-      if (sig !== expected) {
+      const sigBuf = Buffer.from(sig);
+      const expBuf = Buffer.from(expected);
+      if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
         res.status(401).json({ error: 'Assinatura inválida.' });
         return;
       }

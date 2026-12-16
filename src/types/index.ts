@@ -148,12 +148,7 @@ export interface IntegrationSettings {
   originCep?: string;
   correiosPacEnabled?: boolean;
   correiosSedexEnabled?: boolean;
-  melhorEnvioEnabled?: boolean;
-  jadlogEnabled?: boolean;
-  mercadoPagoEnabled?: boolean;
   infinitePayEnabled?: boolean;
-  pixEnabled?: boolean;
-  creditCardEnabled?: boolean;
   instagramEmbedMode?: 'gallery' | 'meta_api';
   updatedAt?: unknown;
 }
@@ -218,12 +213,7 @@ export type PaymentStatus =
   | 'failed'
   | 'refunded';
 
-export type PaymentMethod =
-  | 'mercado_pago'
-  | 'infinite_pay'
-  | 'pix'
-  | 'credit_card'
-  | 'whatsapp_assisted';
+export type PaymentMethod = 'infinite_pay';
 
 export interface OrderStatusHistoryItem {
   status: string;
@@ -309,9 +299,8 @@ export interface UserPrivateInfo {
 
 export interface ServerIntegrationHealth {
   vercelBlobConfigured: boolean;
-  mercadoPagoConfigured: boolean;
+  infinitePayHandleConfigured?: boolean;
   infinitePayConfigured: boolean;
-  melhorEnvioConfigured: boolean;
   correiosConfigured: boolean;
   instagramApiConfigured: boolean;
 }

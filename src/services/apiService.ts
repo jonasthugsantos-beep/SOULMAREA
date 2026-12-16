@@ -16,7 +16,44 @@ export async function fetchServerHealth(): Promise<ServerIntegrationHealth | nul
   }
 }
 
-export async function uploadMediaFile(file: File): Promise<{
+export async function compressImageFileToDataUrl(
+  file: Blob,
+  maxDimension = 960,
+  quality = 0.84
+): Promise<string> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Não foi possível processar a imagem.'));
+      el.src = objectUrl;
+    });
+    const scale = Math.min(1, maxDimension / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const w = Math.max(1, Math.round((img.naturalWidth || maxDimension) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || maxDimension) * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas indisponível.');
+    ctx.drawImage(img, 0, 0, w, h);
+
+    let dataUrl = canvas.toDataURL('image/jpeg', quality);
+    if (dataUrl.length > 260000) {
+      dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+    }
+    return dataUrl;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+export async function uploadMediaFile(
+  file: File | Blob,
+  options?: { filename?: string; allowInlineFallback?: boolean }
+): Promise<{
   url: string;
   storage: string;
   notice?: string;
@@ -26,6 +63,9 @@ export async function uploadMediaFile(file: File): Promise<{
     throw new Error('Autenticação administrativa necessária para enviar imagens.');
   }
   const token = await user.getIdToken();
+  const resolvedName =
+    options?.filename || (file instanceof File ? file.name : 'soul-marea-modelo.jpg');
+  const resolvedType = file.type || 'image/jpeg';
 
   const base64Data = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -34,29 +74,45 @@ export async function uploadMediaFile(file: File): Promise<{
     reader.readAsDataURL(file);
   });
 
-  const resp = await fetch('/api/upload', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      filename: file.name,
-      contentType: file.type,
-      base64Data,
-    }),
-  });
+  try {
+    const resp = await fetch('/api/upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        filename: resolvedName,
+        contentType: resolvedType,
+        base64Data,
+      }),
+    });
 
-  const data = (await resp.json()) as {
-    url?: string;
-    storage?: string;
-    notice?: string;
-    error?: string;
-  };
-  if (!resp.ok || !data.url) {
-    throw new Error(data.error || 'Falha no upload da imagem.');
+    const data = (await resp.json()) as {
+      url?: string;
+      storage?: string;
+      notice?: string;
+      error?: string;
+    };
+    if (resp.ok && data.url) {
+      return { url: data.url, storage: data.storage || 'server', notice: data.notice };
+    }
+    if (!options?.allowInlineFallback) {
+      throw new Error(data.error || 'Falha no upload da imagem.');
+    }
+  } catch (err) {
+    if (!options?.allowInlineFallback) {
+      throw err instanceof Error ? err : new Error('Falha no upload da imagem.');
+    }
   }
-  return { url: data.url, storage: data.storage || 'server', notice: data.notice };
+
+  // Fallback for Vercel without BLOB_READ_WRITE_TOKEN: store optimized JPEG directly in product doc
+  const compactDataUrl = await compressImageFileToDataUrl(file, 900, 0.84);
+  return {
+    url: compactDataUrl,
+    storage: 'inline-optimized',
+    notice: 'Imagem otimizada salva diretamente no catálogo.',
+  };
 }
 
 export async function lookupCep(cep: string): Promise<{
@@ -207,53 +263,99 @@ export async function quoteShipping(params: {
 }
 
 export async function createPaymentCheckout(payload: {
-  orderId: string;
-  orderNumber: string;
-  paymentMethod: string;
-  customerEmail: string;
-  customerName: string;
+  orderId?: string;
+  orderNumber?: string;
+  customerEmail?: string;
+  customerName?: string;
   items: Array<{ name: string; quantity: number; unitPrice: number }>;
-  shippingCost: number;
-  discount: number;
+  shippingCost?: number;
+  discount?: number;
+  redirectPath?: string;
 }): Promise<{
   configured: boolean;
   provider: string;
-  checkoutUrl?: string;
-  preferenceId?: string;
+  orderNsu: string;
+  checkoutUrl: string;
+}> {
+  const resp = await fetch('/api/payments/create-checkout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  const data = (await resp.json().catch(() => ({}))) as {
+    configured?: boolean;
+    provider?: string;
+    orderNsu?: string;
+    url?: string;
+    checkoutUrl?: string;
+    error?: string;
+  };
+
+  const finalUrl = data.checkoutUrl || data.url;
+  if (!resp.ok || !finalUrl) {
+    throw new Error(
+      data.error || 'Não foi possível gerar o link de pagamento. Tente novamente.'
+    );
+  }
+
+  return {
+    configured: Boolean(data.configured),
+    provider: data.provider || 'infinite_pay',
+    orderNsu: data.orderNsu || '',
+    checkoutUrl: finalUrl,
+  };
+}
+
+export async function verifyInfinitePayPayment(params: {
+  order_nsu: string;
+  transaction_nsu?: string;
+  slug?: string;
+}): Promise<{
+  verified: boolean;
+  paid: boolean;
+  pending?: boolean;
+  status: string;
+  amount?: number;
+  paidAmount?: number;
+  installments?: number;
+  captureMethod?: string;
   message?: string;
 }> {
-  try {
-    const resp = await fetch('/api/payments/create-checkout', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const data = (await resp.json()) as {
-      configured?: boolean;
-      provider?: string;
-      checkoutUrl?: string;
-      preferenceId?: string;
-      message?: string;
-      error?: string;
-    };
-    if (!resp.ok) {
-      throw new Error(data.error || 'Erro ao iniciar pagamento.');
-    }
-    return {
-      configured: Boolean(data.configured),
-      provider: data.provider || payload.paymentMethod,
-      checkoutUrl: data.checkoutUrl,
-      preferenceId: data.preferenceId,
-      message: data.message,
-    };
-  } catch {
-    return {
-      configured: false,
-      provider: payload.paymentMethod,
-      message:
-        'Pedido salvo no sistema! Aguardando confirmação ou configuração de gateway de pagamento online.',
-    };
+  const resp = await fetch('/api/payments/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+
+  const data = (await resp.json().catch(() => ({}))) as {
+    verified?: boolean;
+    paid?: boolean;
+    pending?: boolean;
+    status?: string;
+    amount?: number;
+    paidAmount?: number;
+    installments?: number;
+    captureMethod?: string;
+    message?: string;
+    error?: string;
+  };
+
+  if (!resp.ok && !data.pending) {
+    throw new Error(data.error || 'Não foi possível verificar o status do pagamento.');
   }
+
+  return {
+    verified: Boolean(data.verified),
+    paid: Boolean(data.paid),
+    pending: data.pending,
+    status: data.status || (data.paid ? 'paid' : 'pending'),
+    amount: data.amount,
+    paidAmount: data.paidAmount,
+    installments: data.installments,
+    captureMethod: data.captureMethod,
+    message: data.message,
+  };
 }
 
 export async function fetchInstagramFeed(): Promise<{
