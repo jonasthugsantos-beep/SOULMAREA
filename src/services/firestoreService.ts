@@ -636,29 +636,145 @@ export async function deleteCategoryAdmin(categoryId: string): Promise<void> {
   }
 }
 
-export async function seedDefaultCategoriesAdmin(): Promise<void> {
+const LEGACY_CATEGORY_IDS = [
+  'cat-tops',
+  'cat-calcinhas',
+  'cat-conjuntos',
+  'cat-saidas',
+  'cat-acessorios',
+];
+
+const LEGACY_CATEGORY_SLUG_MAP: Record<string, { id: string; slug: string }> = {
+  tops: { id: 'cat-biquinis', slug: 'biquinis' },
+  calcinhas: { id: 'cat-biquinis', slug: 'biquinis' },
+  conjuntos: { id: 'cat-biquinis', slug: 'biquinis' },
+  'saidas-de-praia': { id: 'cat-cangas-toalhas', slug: 'cangas-e-toalhas' },
+  acessorios: { id: 'cat-bolsas-croche', slug: 'bolsas-de-croche' },
+};
+
+export async function syncMareaCategoriesAdmin(options?: {
+  forceUpdateNavigation?: boolean;
+}): Promise<boolean> {
   const path = 'categories';
   try {
     const data = DEFAULT_BANNERS_DATA();
+    const [existingCatsSnap, existingProductsSnap, storeSnap] = await Promise.all([
+      getDocs(collection(db, 'categories')),
+      getDocs(collection(db, 'products')),
+      getDoc(doc(db, 'settings', 'store')),
+    ]);
+
+    const existingCatsMap = new Map<string, Category>();
+    existingCatsSnap.docs.forEach((d) => {
+      existingCatsMap.set(d.id, { ...(d.data() as Category), id: d.id });
+    });
+
     const batch = writeBatch(db);
+    let hasChanges = false;
+
+    // 1. Upsert the 5 canonical categories preserving existing createdAt on updates
     for (const cat of data.categories) {
-      batch.set(doc(db, 'categories', cat.id), {
-        id: cat.id,
-        name: cat.name,
-        slug: cat.slug,
-        description: cat.description || '',
-        imageUrl: cat.imageUrl || '',
-        order: cat.order,
-        active: cat.active,
-        showInMenu: cat.showInMenu,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      const existingCat = existingCatsMap.get(cat.id);
+      if (existingCat) {
+        const needsUpdate =
+          existingCat.name !== cat.name ||
+          existingCat.slug !== cat.slug ||
+          existingCat.order !== cat.order ||
+          existingCat.active !== cat.active ||
+          existingCat.showInMenu !== cat.showInMenu ||
+          !existingCat.description;
+        if (needsUpdate || options?.forceUpdateNavigation) {
+          batch.update(doc(db, 'categories', cat.id), {
+            name: cat.name,
+            slug: cat.slug,
+            description: existingCat.description || cat.description || '',
+            imageUrl: existingCat.imageUrl || cat.imageUrl || '',
+            order: cat.order,
+            active: true,
+            showInMenu: true,
+            updatedAt: serverTimestamp(),
+          });
+          hasChanges = true;
+        }
+      } else {
+        batch.set(doc(db, 'categories', cat.id), {
+          id: cat.id,
+          name: cat.name,
+          slug: cat.slug,
+          description: cat.description || '',
+          imageUrl: cat.imageUrl || '',
+          order: cat.order,
+          active: true,
+          showInMenu: true,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        hasChanges = true;
+      }
     }
-    await batch.commit();
+
+    // 2. Remove legacy default placeholder categories
+    for (const legacyId of LEGACY_CATEGORY_IDS) {
+      if (existingCatsMap.has(legacyId)) {
+        batch.delete(doc(db, 'categories', legacyId));
+        hasChanges = true;
+      }
+    }
+
+    // 3. Remap any existing products using removed legacy slugs
+    for (const prodDoc of existingProductsSnap.docs) {
+      const prod = prodDoc.data() as Product;
+      const mapped = LEGACY_CATEGORY_SLUG_MAP[prod.categorySlug];
+      if (mapped) {
+        batch.update(doc(db, 'products', prodDoc.id), {
+          categoryId: mapped.id,
+          categorySlug: mapped.slug,
+          updatedAt: serverTimestamp(),
+        });
+        hasChanges = true;
+      }
+    }
+
+    // 4. Refresh store navItems & styleCards if they still reference removed categories
+    if (storeSnap.exists()) {
+      const storeData = storeSnap.data() as StoreSettings;
+      const legacyPaths = ['/categoria/acessorios', '/categoria/conjuntos', '/categoria/saidas-de-praia'];
+      const navHasLegacy =
+        !Array.isArray(storeData.navItems) ||
+        storeData.navItems.length === 0 ||
+        storeData.navItems.some((item) => legacyPaths.includes(item.path)) ||
+        !storeData.navItems.some((item) => item.path === '/categoria/cangas-e-toalhas');
+      const cardsHaveLegacy =
+        !Array.isArray(storeData.styleCards) ||
+        storeData.styleCards.length === 0 ||
+        storeData.styleCards.some((card) => legacyPaths.includes(card.link)) ||
+        !storeData.styleCards.some((card) => card.link === '/categoria/cangas-e-toalhas');
+
+      if (options?.forceUpdateNavigation || navHasLegacy || cardsHaveLegacy) {
+        batch.update(doc(db, 'settings', 'store'), {
+          ...(options?.forceUpdateNavigation || navHasLegacy
+            ? { navItems: data.storeSettings.navItems }
+            : {}),
+          ...(options?.forceUpdateNavigation || cardsHaveLegacy
+            ? { styleCards: data.storeSettings.styleCards }
+            : {}),
+          updatedAt: serverTimestamp(),
+        });
+        hasChanges = true;
+      }
+    }
+
+    if (hasChanges) {
+      await batch.commit();
+    }
+    return hasChanges;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+}
+
+export async function seedDefaultCategoriesAdmin(): Promise<void> {
+  await syncMareaCategoriesAdmin({ forceUpdateNavigation: true });
 }
 
 export async function saveBannerAdmin(banner: Omit<Banner, 'createdAt' | 'updatedAt'>, isNewDoc: boolean): Promise<void> {

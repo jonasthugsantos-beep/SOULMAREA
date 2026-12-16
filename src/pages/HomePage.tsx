@@ -153,12 +153,20 @@ export function HomePage() {
             </Link>
           </div>
 
-          <div className="editorial-reveal grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
-            {styleCards.map((card) => (
+          <div
+            className={`editorial-reveal grid grid-cols-2 gap-3 sm:gap-5 ${
+              styleCards.length === 5 ? 'md:grid-cols-5' : 'md:grid-cols-4 sm:gap-6'
+            }`}
+          >
+            {styleCards.map((card, idx) => (
               <Link
                 key={card.id}
                 to={card.link || '/catalogo'}
-                className="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#EFE6DD] block"
+                className={`group relative rounded-2xl overflow-hidden bg-[#EFE6DD] block ${
+                  styleCards.length === 5 && idx === 4
+                    ? 'col-span-2 aspect-[16/10] md:col-span-1 md:aspect-[3/4]'
+                    : 'aspect-[3/4]'
+                }`}
               >
                 {card.imageUrl && (
                   <img
@@ -171,19 +179,19 @@ export function HomePage() {
                   />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
-                <div className="absolute inset-x-3.5 bottom-3.5 sm:inset-x-5 sm:bottom-5 flex items-end justify-between gap-2 text-white">
+                <div className="absolute inset-x-3.5 bottom-3.5 sm:inset-x-4 sm:bottom-4 flex items-end justify-between gap-2 text-white">
                   <div className="min-w-0">
                     {card.subtitle && (
-                      <p className="text-[9px] sm:text-[10px] tracking-[0.18em] uppercase text-white/85 truncate">
+                      <p className="text-[9px] sm:text-[10px] tracking-[0.16em] uppercase text-white/85 truncate">
                         {card.subtitle}
                       </p>
                     )}
-                    <p className="font-display text-xl sm:text-3xl leading-tight truncate">
+                    <p className="font-display text-xl sm:text-2xl lg:text-[26px] leading-tight truncate">
                       {card.title}
                     </p>
                   </div>
-                  <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 text-[#1F2328] flex items-center justify-center shrink-0 group-hover:bg-[#2EC4B6] group-hover:text-white transition-colors duration-300">
-                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                  <span className="w-8 h-8 rounded-full bg-white/90 text-[#1F2328] flex items-center justify-center shrink-0 group-hover:bg-[#2EC4B6] group-hover:text-white transition-colors duration-300">
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
                   </span>
                 </div>
               </Link>

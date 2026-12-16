@@ -31,6 +31,7 @@ import {
   fetchPublicCollections,
   fetchPublicProducts,
   seedInitialEditorialDataOnce,
+  syncMareaCategoriesAdmin,
 } from '../services/firestoreService';
 import type {
   Banner,
@@ -127,6 +128,37 @@ export function AdminPage() {
           console.error('Auto-seed error:', err);
         }
       }
+
+      const catSyncKey = 'marea_categories_synced_v2';
+      if (!sessionStorage.getItem(catSyncKey)) {
+        sessionStorage.setItem(catSyncKey, '1');
+        try {
+          const currentCats = await fetchPublicCategories(true);
+          const requiredSlugs = [
+            'biquinis',
+            'maios',
+            'cangas-e-toalhas',
+            'bolsas-de-croche',
+            'bones-e-chapeus',
+          ];
+          const hasLegacy = currentCats.some((c) =>
+            ['cat-tops', 'cat-calcinhas', 'cat-conjuntos', 'cat-saidas', 'cat-acessorios'].includes(c.id)
+          );
+          const missingRequired = requiredSlugs.some(
+            (slug) => !currentCats.some((c) => c.slug === slug)
+          );
+          if (hasLegacy || missingRequired) {
+            const changed = await syncMareaCategoriesAdmin();
+            if (changed && active) {
+              showToast('Categorias atualizadas: Biquínis, Maiôs, Cangas & Toalhas, Bolsas de Crochê e Bonés & Chapéus.', 'success');
+              await refreshStoreData();
+            }
+          }
+        } catch (err) {
+          console.error('Auto category sync error:', err);
+        }
+      }
+
       if (active) {
         await loadAdminData();
       }

@@ -639,17 +639,15 @@ export function AdminCmsTab({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {categories.length === 0 && (
-              <button
-                type="button"
-                disabled={seedingCats}
-                onClick={handleSeedCategories}
-                className="btn-luxury inline-flex items-center gap-1.5 px-4 py-2 bg-[#009BA8] text-white text-xs uppercase tracking-wider"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                {seedingCats ? 'Importando...' : 'Importar Categorias Iniciais'}
-              </button>
-            )}
+            <button
+              type="button"
+              disabled={seedingCats}
+              onClick={handleSeedCategories}
+              className="btn-luxury inline-flex items-center gap-1.5 px-4 py-2 border border-[#009BA8] text-[#009BA8] text-xs uppercase tracking-wider hover:bg-[#009BA8] hover:text-white transition-colors"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              {seedingCats ? 'Sincronizando...' : 'Sincronizar Categorias Padrão'}
+            </button>
             <button
               type="button"
               onClick={() => {

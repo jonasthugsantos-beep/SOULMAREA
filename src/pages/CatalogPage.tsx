@@ -371,6 +371,35 @@ export function CatalogPage() {
           </div>
         </div>
 
+        {/* Mobile/Tablet Quick Category Strip */}
+        <div className="lg:hidden flex items-center gap-5 overflow-x-auto pb-4 mb-6 border-b border-black/10 text-[11px] uppercase tracking-[0.18em] whitespace-nowrap">
+          <button
+            type="button"
+            onClick={() => handleSelectCategory('')}
+            className={`pb-1 transition-colors ${
+              !activeCategorySlug
+                ? 'text-[#1F2328] font-semibold border-b border-[#1F2328]'
+                : 'text-[#5C6168]'
+            }`}
+          >
+            Todas
+          </button>
+          {visibleCategories.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => handleSelectCategory(c.slug)}
+              className={`pb-1 transition-colors ${
+                activeCategorySlug === c.slug
+                  ? 'text-[#1F2328] font-semibold border-b border-[#1F2328]'
+                  : 'text-[#5C6168]'
+              }`}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Desktop Sidebar Filters */}
           <aside className="hidden lg:block lg:col-span-3 pr-6 border-r border-black/10">

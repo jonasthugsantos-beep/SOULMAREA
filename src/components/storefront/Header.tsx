@@ -101,7 +101,7 @@ export function Header() {
           </Link>
 
           {/* Zone 2: Desktop Editorial Navigation */}
-          <nav className="hidden lg:flex items-center justify-center gap-7 text-[11px] tracking-[0.2em] font-medium uppercase">
+          <nav className="hidden lg:flex items-center justify-center gap-4 xl:gap-6 text-[10px] xl:text-[11px] tracking-[0.14em] xl:tracking-[0.18em] font-medium uppercase">
             {navItems.map((item) => {
               const isCollectionsTrigger = item.path.includes('/colecoes');
               return (

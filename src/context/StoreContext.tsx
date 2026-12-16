@@ -5,7 +5,9 @@ import {
   DEFAULT_CATEGORIES,
   DEFAULT_COLLECTIONS,
   DEFAULT_HERO_BANNER,
+  DEFAULT_NAV_ITEMS,
   DEFAULT_STORE_SETTINGS,
+  DEFAULT_STYLE_CARDS,
   PREVIEW_SHOWCASE_PRODUCTS,
 } from '../lib/editorialDefaults';
 import {
@@ -30,7 +32,7 @@ import type {
 } from '../types';
 
 const CART_STORAGE_KEY = 'soul_marea_cart_v1';
-const STORE_CACHE_KEY = 'soul_marea_store_cache_v1';
+const STORE_CACHE_KEY = 'soul_marea_store_cache_v2';
 
 interface CachedStoreSnapshot {
   settings?: StoreSettings;
@@ -123,6 +125,12 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
+const LEGACY_CATEGORY_PATHS = new Set([
+  '/categoria/acessorios',
+  '/categoria/conjuntos',
+  '/categoria/saidas-de-praia',
+]);
+
 function mergeStoreSettings(dbSettings: StoreSettings | null): StoreSettings {
   if (!dbSettings) return DEFAULT_STORE_SETTINGS;
   const rawBrand = (dbSettings.brandName || '').trim();
@@ -131,11 +139,20 @@ function mergeStoreSettings(dbSettings: StoreSettings | null): StoreSettings {
     !rawBrand || upperBrand === 'SOUL MAREA' || upperBrand === 'SOUL MARÉA'
       ? DEFAULT_STORE_SETTINGS.brandName
       : rawBrand;
+  const hasLegacyNav =
+    !Array.isArray(dbSettings.navItems) ||
+    dbSettings.navItems.length === 0 ||
+    dbSettings.navItems.some((item) => LEGACY_CATEGORY_PATHS.has(item.path));
+  const hasLegacyStyleCards =
+    !Array.isArray(dbSettings.styleCards) ||
+    dbSettings.styleCards.length === 0 ||
+    dbSettings.styleCards.some((card) => LEGACY_CATEGORY_PATHS.has(card.link));
   return {
     ...DEFAULT_STORE_SETTINGS,
     ...dbSettings,
     brandName: normalizedBrandName,
     logoUrl: dbSettings.logoUrl || DEFAULT_STORE_SETTINGS.logoUrl,
+    navItems: hasLegacyNav ? DEFAULT_NAV_ITEMS : dbSettings.navItems,
     paymentMethods: DEFAULT_STORE_SETTINGS.paymentMethods,
     styleSectionSubtitle:
       dbSettings.styleSectionSubtitle !== undefined
@@ -145,10 +162,7 @@ function mergeStoreSettings(dbSettings: StoreSettings | null): StoreSettings {
       dbSettings.styleSectionTitle !== undefined
         ? dbSettings.styleSectionTitle
         : DEFAULT_STORE_SETTINGS.styleSectionTitle,
-    styleCards:
-      Array.isArray(dbSettings.styleCards) && dbSettings.styleCards.length > 0
-        ? dbSettings.styleCards
-        : DEFAULT_STORE_SETTINGS.styleCards,
+    styleCards: hasLegacyStyleCards ? DEFAULT_STYLE_CARDS : dbSettings.styleCards,
     originCep: dbSettings.originCep || DEFAULT_STORE_SETTINGS.originCep,
     correiosPacEnabled:
       dbSettings.correiosPacEnabled !== undefined
@@ -226,7 +240,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ]);
 
       const nextSettings = mergeStoreSettings(dbSettings);
-      const nextCategories = dbCategories.length > 0 ? dbCategories : DEFAULT_CATEGORIES;
+      const dbHasLegacyUnmigratedCats =
+        dbCategories.length > 0 &&
+        dbCategories.some((c) => c.id === 'cat-conjuntos' || c.id === 'cat-acessorios') &&
+        !dbCategories.some((c) => c.slug === 'cangas-e-toalhas');
+      const nextCategories =
+        dbCategories.length > 0 && !dbHasLegacyUnmigratedCats
+          ? dbCategories
+          : DEFAULT_CATEGORIES;
       const nextCollections = dbCollections.length > 0 ? dbCollections : DEFAULT_COLLECTIONS;
       const nextHasProducts = dbProducts.length > 0;
       const nextProducts = nextHasProducts ? dbProducts : PREVIEW_SHOWCASE_PRODUCTS;
