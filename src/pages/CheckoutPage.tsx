@@ -165,8 +165,8 @@ export function CheckoutPage() {
           quantity: i.quantity,
           unitPrice: i.unitPrice,
         })),
-        shippingCost,
-        discount: discountAmount,
+        shippingCost: order.shippingCost,
+        discount: order.discount,
         redirectPath: `/pedido/${encodeURIComponent(order.orderNumber)}`,
       });
 

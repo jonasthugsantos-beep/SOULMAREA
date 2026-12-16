@@ -170,6 +170,11 @@ export function AdminSettingsTab({
             </div>
           ))}
         </div>
+        {health && !health.infinitePayConfigured && (
+          <div className="bg-[#D93879]/10 border border-[#D93879]/30 p-3.5 text-xs text-[#1F2328] leading-relaxed">
+            <strong>Atenção na Vercel:</strong> Para gerar os links de pagamento na loja publicada, adicione a variável <code className="font-mono bg-white px-1.5 py-0.5 border border-black/10">INFINITEPAY_API_KEY</code> (e opcionalmente <code className="font-mono bg-white px-1.5 py-0.5 border border-black/10">INFINITEPAY_HANDLE=aline-almeida-wpi</code>) em <strong>Settings &rarr; Environment Variables</strong> no painel da Vercel e faça um novo Redeploy.
+          </div>
+        )}
       </div>
 
       {/* Store General Settings Form */}

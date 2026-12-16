@@ -499,7 +499,11 @@ export function createApiApp(options?: { uploadsDir?: string }) {
       .split(',')[0]
       .trim();
     const detectedBaseUrl = host ? `${forwardedProto}://${host}` : '';
-    const appUrl = (process.env.APP_URL || detectedBaseUrl).replace(/\/$/, '');
+    const appUrl = (
+      process.env.VERCEL && detectedBaseUrl
+        ? detectedBaseUrl
+        : process.env.APP_URL || detectedBaseUrl
+    ).replace(/\/$/, '');
 
     const orderNsu = `pedido-${Date.now()}-${crypto.randomInt(1000, 9999)}`;
     const safeRedirectPath =
