@@ -489,22 +489,25 @@ export async function updateOrderAdmin(
 
 export async function saveProductAdmin(product: Omit<Product, 'createdAt' | 'updatedAt'>, isNewDoc: boolean): Promise<void> {
   const path = `products/${product.id}`;
+  const safeStock = Math.max(0, Math.floor(Number(product.stock) || 0));
   try {
     if (isNewDoc) {
       const batch = writeBatch(db);
       batch.set(doc(db, 'products', product.id), {
         ...product,
+        stock: safeStock,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
       batch.set(doc(db, 'inventory', product.id), {
         productId: product.id,
-        stock: product.stock,
+        stock: safeStock,
         updatedAt: serverTimestamp(),
       });
       await batch.commit();
     } else {
-      await updateDoc(doc(db, 'products', product.id), {
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'products', product.id), {
         slug: product.slug,
         code: product.code,
         name: product.name,
@@ -518,7 +521,7 @@ export async function saveProductAdmin(product: Omit<Product, 'createdAt' | 'upd
         sizes: product.sizes,
         colors: product.colors,
         images: product.images,
-        stock: product.stock,
+        stock: safeStock,
         isNew: product.isNew,
         isFeatured: product.isFeatured,
         isPublished: product.isPublished,
@@ -529,9 +532,35 @@ export async function saveProductAdmin(product: Omit<Product, 'createdAt' | 'upd
         seoDescription: product.seoDescription || '',
         updatedAt: serverTimestamp(),
       });
+      batch.set(doc(db, 'inventory', product.id), {
+        productId: product.id,
+        stock: safeStock,
+        updatedAt: serverTimestamp(),
+      });
+      await batch.commit();
     }
   } catch (error) {
     handleFirestoreError(error, isNewDoc ? OperationType.CREATE : OperationType.UPDATE, path);
+  }
+}
+
+export async function updateProductStockAdmin(productId: string, stock: number): Promise<void> {
+  const path = `products/${productId}`;
+  const safeStock = Math.max(0, Math.min(1000000, Math.floor(Number(stock) || 0)));
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'products', productId), {
+      stock: safeStock,
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, 'inventory', productId), {
+      productId,
+      stock: safeStock,
+      updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 
